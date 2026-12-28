@@ -1,0 +1,455 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronDown, LogOut, ShieldCheck, Compass, Search, Settings } from 'lucide-react';
+import { TurtleMascot } from '@/components/ui/OwlLogo';
+import {
+  DeskIcon,
+  PracticeBoltIcon,
+  LearnBookIcon,
+  MockTargetIcon,
+  DiagnosticCompassIcon,
+  StatsChartIcon,
+  SketchPenIcon,
+} from '@/components/ui/BrandIcons';
+import CommandPalette from '@/components/navigation/CommandPalette';
+import PWAInstallBanner from '@/components/pwa/PWAInstallBanner';
+import PortableWhiteboard from '@/components/whiteboard/PortableWhiteboard';
+import OnboardingWalkthrough from '@/components/onboarding/OnboardingWalkthrough';
+import SettingsModal from '@/components/settings/SettingsModal';
+import { BOUNCY_SPRING, ScrollProgressRibbon } from '@/components/ui/MotionPrimitives';
+import { getSupabaseBrowserClient, isSupabaseConfigured } from '@/lib/supabase/client';
+
+interface AppShellProps {
+  children: React.ReactNode;
+}
+
+const BASE_NAV_ITEMS = [
+  { href: '/dashboard', label: 'Desk', mobileLabel: 'Desk', icon: DeskIcon },
+  { href: '/diagnostic', label: 'Check', mobileLabel: 'Check', icon: DiagnosticCompassIcon },
+  { href: '/foundation', label: 'Learn', mobileLabel: 'Learn', icon: LearnBookIcon },
+  { href: '/practice', label: 'Drill', mobileLabel: 'Drill', icon: PracticeBoltIcon },
+  { href: '/arena', label: 'Mock', mobileLabel: 'Mock', icon: MockTargetIcon },
+  { href: '/analytics', label: 'Stats', mobileLabel: 'Stats', icon: StatsChartIcon },
+];
+
+export default function AppShell({ children }: AppShellProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const [showUserDropdown, setShowUserDropdown] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isWhiteboardOpen, setIsWhiteboardOpen] = useState(false);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [osShortcut, setOsShortcut] = useState<'⌘K' | 'Ctrl+K'>('Ctrl+K');
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [authStatus, setAuthStatus] = useState<'checking' | 'authed' | 'local'>('checking');
+  const [currentUser, setCurrentUser] = useState<{
+    name: string;
+    email: string;
+    isSignedIn: boolean;
+  }>({
+    name: 'Student',
+    email: '',
+    isSignedIn: false,
+  });
+
+  useEffect(() => {
+    const isHome = pathname === '/';
+    if (!isSupabaseConfigured) {
+      setAuthStatus('local');
+      return;
+    }
+
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      setAuthStatus('local');
+      return;
+    }
+
+    let active = true;
+
+    const loadProfile = async (userId: string, email: string | undefined, metaName?: string) => {
+      try {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('is_admin, display_name')
+          .eq('id', userId)
+          .maybeSingle();
+
+        if (!active) return;
+        const resolvedName =
+          profile?.display_name || metaName || email?.split('@')[0] || 'Student';
+        setIsAdmin(Boolean(profile?.is_admin));
+        setCurrentUser({
+          name: resolvedName,
+          email: email || '',
+          isSignedIn: true,
+        });
+        setAuthStatus('authed');
+      } catch {
+        if (!active) return;
+        setCurrentUser({
+          name: metaName || email?.split('@')[0] || 'Student',
+          email: email || '',
+          isSignedIn: true,
+        });
+        setAuthStatus('authed');
+      }
+    };
+
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!active) return;
+      if (user) {
+        void loadProfile(user.id, user.email, user.user_metadata?.full_name);
+      } else if (!isHome) {
+        setIsAdmin(false);
+        setCurrentUser({ name: 'Student', email: '', isSignedIn: false });
+        router.replace(`/login?next=${encodeURIComponent(pathname || '/dashboard')}`);
+      } else {
+        setAuthStatus('local');
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      const user = session?.user;
+      if (user) {
+        window.setTimeout(() => {
+          if (active) {
+            void loadProfile(user.id, user.email, user.user_metadata?.full_name);
+          }
+        }, 0);
+      } else if (!isHome) {
+        setIsAdmin(false);
+        setCurrentUser({ name: 'Student', email: '', isSignedIn: false });
+        router.replace(`/login?next=${encodeURIComponent(pathname || '/dashboard')}`);
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [pathname, router]);
+
+  useEffect(() => {
+    if (!showUserDropdown) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setShowUserDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showUserDropdown]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const isMac = /(Mac|iPhone|iPod|iPad)/i.test(
+        window.navigator.platform || window.navigator.userAgent
+      );
+      setOsShortcut(isMac ? '⌘K' : 'Ctrl+K');
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const handleOpenSettings = () => setIsSettingsOpen(true);
+    window.addEventListener('open-gat-settings', handleOpenSettings);
+    return () => window.removeEventListener('open-gat-settings', handleOpenSettings);
+  }, []);
+
+  const handleSignOut = async () => {
+    setShowUserDropdown(false);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      if (supabase) await supabase.auth.signOut();
+    } catch {}
+    router.push('/login');
+  };
+
+  const isHome = pathname === '/';
+  const isPracticeOrArena = pathname === '/practice' || pathname === '/arena';
+
+  if (isHome) {
+    return (
+      <>
+        <ScrollProgressRibbon />
+        {children}
+        <PWAInstallBanner />
+        <CommandPalette
+          isOpen={isCommandPaletteOpen}
+          onClose={() => setIsCommandPaletteOpen(false)}
+        />
+      </>
+    );
+  }
+
+  if (isSupabaseConfigured && authStatus === 'checking') {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg-primary)] nb-grid gap-4">
+        <TurtleMascot variant="study" className="w-20 h-20" animateHover={false} />
+        <span className="font-mono text-xs font-extrabold uppercase tracking-wider">
+          Loading session…
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] nb-grid text-[var(--text-primary)] font-sans selection:bg-[var(--accent)] selection:text-[#0D120F] relative">
+      <ScrollProgressRibbon />
+
+      {/* Solid Zero-Blur Neo-Brutalist Header (Logo only - no text next to mascot) */}
+      <header className="sticky top-0 z-40 h-16 border-b-2 border-[var(--ink-border)] bg-[var(--bg-primary)] px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 select-none">
+        <div className="flex items-center gap-3 lg:gap-5 min-w-0">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center justify-center shrink-0 tactile-press"
+            aria-label="AlawiGAT Desk"
+          >
+            <TurtleMascot variant="logo" className="w-12 h-12" />
+          </Link>
+
+          <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-1.5 min-w-0">
+            {BASE_NAV_ITEMS.map((item) => {
+              const isActive =
+                pathname === item.href ||
+                (item.href !== '/dashboard' && pathname?.startsWith(`${item.href}/`));
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`relative flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wide whitespace-nowrap shrink-0 border-2 transition-all tactile-press ${
+                    isActive
+                      ? 'bg-[var(--accent)] text-[#0D120F] border-[#0D120F] shadow-[2px_2px_0px_#0D120F]'
+                      : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--ink-border)] hover:bg-[var(--card-bg)]'
+                  }`}
+                >
+                  <item.icon className="w-6 h-6 shrink-0" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Right Utility Controls */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsCommandPaletteOpen(true)}
+            className="nb-btn h-9 px-2.5 rounded-lg bg-[var(--card-bg)] text-[var(--text-primary)] text-xs font-mono font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+            title={`Quick search (${osShortcut})`}
+            aria-label="Search"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{osShortcut}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsWhiteboardOpen((prev) => !prev)}
+            className={`hidden sm:inline-flex nb-btn items-center justify-center w-9 h-9 rounded-lg cursor-pointer ${
+              isWhiteboardOpen
+                ? 'bg-[var(--warm)] text-[#0D120F]'
+                : 'bg-[var(--card-bg)] text-[var(--text-primary)]'
+            }`}
+            title="Scratchpad"
+            aria-label="Scratchpad"
+          >
+            <SketchPenIcon className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsSettingsOpen(true)}
+            className="nb-btn inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[var(--card-bg)] text-[var(--text-primary)] cursor-pointer"
+            title="Settings"
+            aria-label="Settings"
+          >
+            <Settings className="w-4 h-4" />
+          </button>
+
+          <div className="relative" ref={dropdownRef}>
+            <button
+              type="button"
+              onClick={() => setShowUserDropdown((prev) => !prev)}
+              className="nb-btn h-9 pl-1.5 pr-2.5 rounded-lg bg-[var(--card-bg)] text-[var(--text-primary)] flex items-center gap-2 text-xs font-extrabold whitespace-nowrap cursor-pointer"
+              aria-expanded={showUserDropdown}
+              aria-label="Account"
+            >
+              <div className="w-6 h-6 rounded-md bg-[var(--accent)] border-2 border-[#0D120F] text-[#0D120F] flex items-center justify-center text-[11px] font-mono font-extrabold shrink-0">
+                {currentUser.name.charAt(0).toUpperCase()}
+              </div>
+              <span className="hidden lg:inline max-w-[100px] truncate">{currentUser.name}</span>
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showUserDropdown ? 'rotate-180' : ''}`} />
+            </button>
+
+            <AnimatePresence>
+              {showUserDropdown && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                  transition={BOUNCY_SPRING}
+                  className="absolute right-0 mt-2.5 w-56 nb-card rounded-xl p-2 z-50 text-xs"
+                >
+                  <div className="px-2.5 py-2 border-b-2 border-[var(--ink-border)] mb-1.5">
+                    <div className="font-extrabold flex items-center justify-between gap-2">
+                      <span className="truncate">{currentUser.name}</span>
+                      {isAdmin && (
+                        <span className="px-1.5 py-0.5 bg-[var(--warm)] border border-[#0D120F] text-[#0D120F] text-[9px] font-mono font-extrabold uppercase">
+                          Admin
+                        </span>
+                      )}
+                    </div>
+                    {currentUser.email && (
+                      <div className="text-[11px] text-[var(--text-muted)] truncate mt-0.5 font-mono">
+                        {currentUser.email}
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowUserDropdown(false);
+                      setIsOnboardingOpen(true);
+                    }}
+                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-[var(--panel-subtle)] font-bold text-left cursor-pointer"
+                  >
+                    <Compass className="w-4 h-4" />
+                    <span>Quick Guide</span>
+                  </button>
+
+                  {isAdmin && (
+                    <Link
+                      href="/admin"
+                      onClick={() => setShowUserDropdown(false)}
+                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg bg-[var(--accent-soft)] font-extrabold mt-0.5"
+                    >
+                      <ShieldCheck className="w-4 h-4" />
+                      <span>Admin Panel</span>
+                    </Link>
+                  )}
+
+                  <div className="border-t-2 border-[var(--ink-border)] mt-1.5 pt-1.5">
+                    {currentUser.isSignedIn ? (
+                      <button
+                        type="button"
+                        onClick={handleSignOut}
+                        className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-[var(--danger-soft)] text-[var(--danger)] font-extrabold cursor-pointer"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        <span>Sign Out</span>
+                      </button>
+                    ) : (
+                      <Link
+                        href="/login"
+                        onClick={() => setShowUserDropdown(false)}
+                        className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-[var(--accent-soft)] font-extrabold"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        <span>Sign In</span>
+                      </Link>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </header>
+
+      <main className={`flex-1 flex flex-col ${isPracticeOrArena ? 'pb-4 md:pb-8' : 'app-main-offset'}`}>
+        {children}
+      </main>
+
+      <footer className="hidden md:flex py-4 border-t-2 border-[var(--ink-border)] bg-[var(--bg-primary)] text-xs font-mono text-[var(--text-muted)] items-center justify-between px-8">
+        <div className="flex items-center gap-3">
+          <span className="font-bold text-[var(--text-primary)]">AlawiGAT</span>
+          <span>//</span>
+          <span>Built by <strong className="text-[var(--text-primary)]">Ali Abu Harrah</strong></span>
+          <span>&middot;</span>
+          <a href="https://github.com/vexcorez" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--text-primary)]">
+            GitHub
+          </a>
+        </div>
+        <div className="flex items-center gap-4">
+          <a
+            href="https://discord.gg/ghSpugGnY9"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 font-bold text-[var(--text-primary)] hover:underline"
+          >
+            <img src="/icons/discord.png" alt="Discord" className="w-5 h-5 object-contain" />
+            <span>Discord</span>
+          </a>
+          <Link href="/privacy" className="hover:text-[var(--text-primary)]">Privacy</Link>
+          <Link href="/terms" className="hover:text-[var(--text-primary)]">Terms</Link>
+        </div>
+      </footer>
+
+      {/* Mobile Solid Neo-Brutalist Bottom Nav */}
+      {!isPracticeOrArena && (
+        <nav
+          aria-label="Mobile Navigation"
+          className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t-2 border-[var(--ink-border)] bg-[var(--bg-primary)] px-1.5 pt-1.5 pb-safe"
+        >
+          <div className="grid grid-cols-6 items-center max-w-lg mx-auto gap-1">
+            {BASE_NAV_ITEMS.map((item) => {
+              const isActive =
+                pathname === item.href ||
+                (item.href !== '/dashboard' && pathname?.startsWith(`${item.href}/`));
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex flex-col items-center justify-center py-1.5 rounded-lg border-2 tactile-press ${
+                    isActive
+                      ? 'bg-[var(--accent)] border-[#0D120F] text-[#0D120F] font-extrabold shadow-[2px_2px_0px_#0D120F]'
+                      : 'border-transparent text-[var(--text-muted)] font-bold'
+                  }`}
+                >
+                  <item.icon className="w-6 h-6" />
+                  <span className="text-[10px] mt-0.5 font-mono uppercase tracking-tight">
+                    {item.mobileLabel}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+
+      {!isPracticeOrArena && <PWAInstallBanner />}
+      <CommandPalette isOpen={isCommandPaletteOpen} onClose={() => setIsCommandPaletteOpen(false)} />
+      <PortableWhiteboard isOpen={isWhiteboardOpen} onClose={() => setIsWhiteboardOpen(false)} />
+      <OnboardingWalkthrough isOpen={isOnboardingOpen} onClose={() => setIsOnboardingOpen(false)} />
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        onOpenWalkthrough={() => setIsOnboardingOpen(true)}
+      />
+    </div>
+  );
+}

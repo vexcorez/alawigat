@@ -1,0 +1,131 @@
+.stepper-outer-container {
+  display: flex;
+  min-height: 100%;
+  flex: 1 1 0%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  width: 100%;
+}
+
+.stepper-circle-container {
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  border-radius: 1.5rem;
+  background-color: #ffffff;
+}
+
+.stepper-indicator-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  padding: 1.25rem 1.5rem;
+  overflow-x: auto;
+}
+
+.step-content-default {
+  position: relative;
+  overflow: hidden;
+}
+
+.step-default {
+  padding: 1rem 1.5rem;
+}
+
+.stepper-footer-container {
+  padding: 1rem 1.5rem 1.5rem;
+}
+
+.stepper-footer-nav {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+}
+
+.stepper-footer-nav.spread {
+  justify-content: space-between;
+}
+
+.stepper-footer-nav.end {
+  justify-content: flex-end;
+}
+
+.stepper-back-button {
+  transition: all 200ms ease;
+  border-radius: 0.75rem;
+  padding: 0.625rem 1.25rem;
+  color: #71717a;
+  background-color: #f4f4f5;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stepper-back-button:hover {
+  color: #09090b;
+  background-color: #e4e4e7;
+}
+
+.stepper-back-button.inactive {
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+.stepper-next-button {
+  transition: all 200ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  background-color: #09090b;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  padding: 0.625rem 1.5rem;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.stepper-next-button:hover {
+  background-color: #27272a;
+}
+
+.stepper-indicator {
+  position: relative;
+  cursor: pointer;
+  outline: none;
+  flex-shrink: 0;
+}
+
+.stepper-indicator-inner {
+  display: flex;
+  height: 2rem;
+  width: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 0.75rem;
+  border: 1px solid #e4e4e7;
+}
+
+.stepper-connector {
+  position: relative;
+  margin-left: 0.25rem;
+  margin-right: 0.25rem;
+  height: 0.125rem;
+  flex: 1;
+  min-width: 0.75rem;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background-color: #e4e4e7;
+}
+
+.stepper-connector-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+}

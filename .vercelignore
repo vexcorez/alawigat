@@ -1,0 +1,7 @@
+.agents/
+alawi-gat/
+node_modules/
+.next/
+.env*
+deployment/
+*.tsbuildinfo

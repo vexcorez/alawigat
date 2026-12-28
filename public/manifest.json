@@ -1,0 +1,24 @@
+{
+  "name": "AlawiGAT - GAT Study Studio",
+  "short_name": "AlawiGAT",
+  "description": "Outpace the Qiyas clock. Adaptive diagnostics, 15s shortcuts, and 11Q + 13V mocks by Ali Abu Harrah.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#F5F4EC",
+  "theme_color": "#10E882",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/turtle-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/turtle-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
