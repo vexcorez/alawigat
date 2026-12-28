@@ -36,7 +36,7 @@ const POP_IN_ITEM = {
 
 const HERO_STATS = [
   { value: '1,636', label: 'Verified Questions', sub: '976 Quant + 660 Verbal', tone: 'bg-[var(--accent)] text-[#0D120F]' },
-  { value: '$0 / mo', label: 'Free Forever', sub: 'Zero paywalls', tone: 'bg-[var(--warm)] text-[#0D120F]' },
+  { value: '0 SAR', label: 'Free Forever', sub: 'Zero paywalls', tone: 'bg-[var(--warm)] text-[#0D120F]' },
   { value: '12 / 12', label: 'All GAT Topics', sub: '8 Quant + 4 Verbal', tone: 'bg-[var(--card-bg)] text-[var(--text-primary)]' },
   { value: '28', label: 'Structured Lessons', sub: '10 Chapters + Labs', tone: 'bg-[var(--card-bg)] text-[var(--text-primary)]' },
 ];

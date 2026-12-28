@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     siteName: 'AlawiGAT',
     title: 'AlawiGAT - Free Saudi GAT Prep | 1,636 Verified Questions',
     description:
-      'Outpace the Qiyas clock for $0/month. 1,636 verified GAT questions, 28 lessons, adaptive 12-topic diagnostics, 11Q + 13V mock exams, and free Alawi AI tutoring.',
+      'Outpace the Qiyas clock for 0 SAR/month. 1,636 verified GAT questions, 28 lessons, adaptive 12-topic diagnostics, 11Q + 13V mock exams, and free Alawi AI tutoring.',
     images: [{ url: '/turtle-logo.png', width: 512, height: 512, alt: 'AlawiGAT Logo' }],
   },
   twitter: {
@@ -99,7 +99,7 @@ const STRUCTURED_DATA = {
       offers: {
         '@type': 'Offer',
         price: '0',
-        priceCurrency: 'USD',
+        priceCurrency: 'SAR',
       },
       author: {
         '@type': 'Person',
@@ -138,10 +138,10 @@ const STRUCTURED_DATA = {
         },
         {
           '@type': 'Question',
-          name: 'Is AlawiGAT really free compared to $60 to $90/month GAT sites?',
+          name: 'Is AlawiGAT really free compared to 60 to 90 SAR/month GAT sites?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Yes. While typical paid GAT sites charge $60 to $90 per month for around 1,300 questions, AlawiGAT gives students 1,636 verified questions, full lessons, adaptive diagnostics, weakness drills, mock exams, and AI tutoring for $0/month.',
+            text: 'Yes. While typical paid GAT sites charge 60 to 90 SAR per month for around 1,300 questions, AlawiGAT gives students 1,636 verified questions, full lessons, adaptive diagnostics, weakness drills, mock exams, and AI tutoring for 0 SAR/month.',
           },
         },
         {

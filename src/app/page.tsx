@@ -228,14 +228,14 @@ export default function HomePage() {
           </div>
         </ScrollFlowSection>
 
-        {/* HONEST COMPARISON: ALAWIGAT ($0) VS PAID GAT SITES */}
+        {/* HONEST COMPARISON: ALAWIGAT (0 SAR) VS PAID GAT SITES */}
         <ScrollFlowSection className="px-4 sm:px-8 py-12 max-w-5xl mx-auto">
           <div id="compare" className="space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div className="space-y-2">
                 <span className="nb-sticker">FACT CHECK // ZERO PAYWALLS</span>
                 <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight">
-                  Why pay $60 to $90/mo for fewer questions?
+                  Why pay 60 to 90 SAR/mo for fewer questions?
                 </h2>
               </div>
             </div>
@@ -254,7 +254,7 @@ export default function HomePage() {
                   </thead>
                   <tbody className="divide-y-2 divide-[var(--ink-border)] font-semibold">
                     {[
-                      { feature: 'Monthly Price', us: '$0 / month (Free)', them: '$60 to $90 / month' },
+                      { feature: 'Monthly Price', us: '0 SAR / month (Free)', them: '60 to 90 SAR / month' },
                       { feature: 'Verified Question Bank', us: '1,636 questions (976Q + 660V)', them: '~1,300 questions' },
                       { feature: 'Adaptive All-Topic Diagnostic', us: '12 topics + saved DB history', them: 'Limited or paywalled' },
                       { feature: 'Personalized Weakness Drills', us: 'Included free', them: 'Paid tier only' },
@@ -567,8 +567,8 @@ export default function HomePage() {
                   a: 'AlawiGAT currently includes 1,636 verified GAT questions: 976 Quantitative questions across 8 topics and 660 Verbal questions across 4 topics, rendered cleanly with KaTeX math and split-pane reading passages.',
                 },
                 {
-                  q: 'Is AlawiGAT really free compared to $60 to $90/month GAT sites?',
-                  a: 'Yes. While typical paid GAT sites charge $60 to $90 per month for around 1,300 questions, AlawiGAT gives students 1,636 verified questions, full lessons, adaptive diagnostics, weakness drills, mock exams, and AI tutoring for $0/month.',
+                  q: 'Is AlawiGAT really free compared to 60 to 90 SAR/month GAT sites?',
+                  a: 'Yes. While typical paid GAT sites charge 60 to 90 SAR per month for around 1,300 questions, AlawiGAT gives students 1,636 verified questions, full lessons, adaptive diagnostics, weakness drills, mock exams, and AI tutoring for 0 SAR/month.',
                 },
                 {
                   q: 'Which GAT topics does AlawiGAT cover?',
