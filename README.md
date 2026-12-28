@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="public/turtle-logo.png" alt="AlawiGAT Logo" width="112" />
+<img src="public/turtle-logo.png" alt="AlawiGAT Logo" width="108" />
 
 # AlawiGAT
 
 **Outpace the Qiyas Clock.**
 
-A high-speed, Neo-Brutalist General Aptitude Test (GAT) preparation workspace built for students targeting 95+ across Quantitative and Verbal reasoning.
+A focused preparation platform for the Saudi Qiyas General Aptitude Test across Quantitative and Verbal reasoning.
 
 ![Version](https://img.shields.io/badge/version-v3.4.0-00E676?style=for-the-badge&labelColor=0D120F)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=next.js&logoColor=white)
@@ -20,66 +20,63 @@ A high-speed, Neo-Brutalist General Aptitude Test (GAT) preparation workspace bu
 
 ## Core Modules
 
-| Icon | Module | Description |
+| Icon | Module | Overview |
 | :---: | :--- | :--- |
-| <img src="public/icons/learn.png" alt="Learn Studio" width="40" /> | **Learn Studio** | Structured **Track > Chapter > Lesson** curriculum with **6 Quantitative chapters (18 lessons)** and **4 Verbal chapters (10 lessons)**, KaTeX formula breakdowns, Qiyas trap warnings, guided walkthroughs, and interactive concept labs. |
-| <img src="public/icons/drill.png" alt="Targeted Practice" width="40" /> | **Targeted Practice** | Topic-filtered drills backed by **1,636+ curated GAT questions**, full KaTeX rendering, bold keyword highlights, a split-pane Reading Comprehension reader, and an interactive scratchpad. |
-| <img src="public/icons/mock.png" alt="Mock Exam Arena" width="40" /> | **Mock Exam Arena** | Realistic Qiyas simulation format featuring **11 Quantitative + 13 Verbal** evenly distributed questions under live exam pacing. |
-| <img src="public/icons/diagnostic.png" alt="Adaptive Diagnostic" width="40" /> | **Adaptive Diagnostic** | 12-question adaptive placement test that adjusts difficulty in real time, diagnoses pacing and weak topics, and generates a personalized **7-Day Focus Plan**. |
-| <img src="public/icons/stats.png" alt="Analytics" width="40" /> | **Analytics** | Topic mastery breakdown, accuracy trends, and question-level pacing telemetry. |
-| <img src="public/icons/desk.png" alt="Study Desk" width="40" /> | **Study Desk** | Central student dashboard tracking readiness, daily streaks, saved vaults, and quick launches. |
-| <img src="public/icons/discord.png" alt="Community" width="40" /> | **Discord Community** | Direct integration with the AlawiGAT student study community for daily questions and peer discussion. |
+| <img src="public/icons/learn.png" alt="Learn Studio" width="38" /> | **Learn Studio** | Structured curriculum organized into **6 Quantitative chapters (18 lessons)** and **4 Verbal chapters (10 lessons)** with worked walkthroughs and interactive concept labs. |
+| <img src="public/icons/drill.png" alt="Practice" width="38" /> | **Practice** | Topic-based question drills with KaTeX math rendering, split-pane Reading Comprehension, and an integrated scratchpad. |
+| <img src="public/icons/mock.png" alt="Mock Exams" width="38" /> | **Mock Exam Arena** | Timed Qiyas-style mock exams balanced at **11 Quantitative + 13 Verbal** questions. |
+| <img src="public/icons/diagnostic.png" alt="Diagnostic" width="38" /> | **Adaptive Diagnostic** | 12-question adaptive placement test with score breakdown and a 7-day study roadmap. |
+| <img src="public/icons/stats.png" alt="Analytics" width="38" /> | **Analytics** | Topic accuracy breakdown, pacing metrics, and progress tracking. |
+| <img src="public/icons/desk.png" alt="Study Desk" width="38" /> | **Study Desk** | Central dashboard for streaks, readiness, and quick module access. |
+| <img src="public/icons/discord.png" alt="Community" width="38" /> | **Community** | Integrated Discord study community for daily questions and peer review. |
 
 ---
 
-## Visual Identity & Mascot System
+## Question Bank
 
-AlawiGAT pairs a bold Neo-Brutalist interface with custom borderless mascot illustrations and crisp spring physics:
+**1,636** verified questions across Quantitative and Verbal tracks.
 
-<div align="center">
-
-| <img src="public/mascots/turtle-study.png" alt="Study Turtle" width="84" /> | <img src="public/mascots/turtle-speed.png" alt="Speed Turtle" width="84" /> | <img src="public/mascots/turtle-trophy.png" alt="Trophy Turtle" width="84" /> |
-| :---: | :---: | :---: |
-| **Learn Studio** | **Speedrun Drills** | **Diagnostic & Milestones** |
-
-</div>
+| Track | Count | Topics |
+| :--- | :---: | :--- |
+| **Quantitative** | **976** | Algebra (`335`), Geometry (`268`), Arithmetic (`180`), Statistics (`68`), Comparisons (`45`), Ratios & Proportions (`29`), Foundations (`29`), Probability (`22`) |
+| **Verbal** | **660** | Analogies (`310`), Contextual Error (`175`), Sentence Completion (`115`), Reading Comprehension (`60`) |
+| **Total** | **1,636** | |
 
 ---
 
-## Frontend Architecture
+## Architecture
 
 ```text
 alawigat/
 ├── public/
-│   ├── icons/                  # Custom navigation & module icon pack
-│   ├── mascots/                # Custom turtle mascot states
-│   └── turtle-logo.png         # Primary borderless brand mark
+│   ├── icons/                  # Module icon pack
+│   └── turtle-logo.png         # Primary brand mark
 ├── src/
 │   ├── app/
-│   │   ├── arena/              # Mock Exam Arena (11 Quant + 13 Verbal)
-│   │   ├── analytics/          # Mastery & pacing analytics views
-│   │   ├── dashboard/          # Student Study Desk
-│   │   ├── diagnostic/         # Adaptive Diagnostic & 7-Day Focus Plan
-│   │   ├── foundation/         # Learn Studio (Chapters & Interactive Labs)
-│   │   ├── login/              # Authentication & onboarding entry
-│   │   ├── onboarding/         # Target score & study goal setup
-│   │   ├── practice/           # Drill Studio & split-pane RC reader
+│   │   ├── analytics/          # Performance & pacing views
+│   │   ├── arena/              # Timed mock exams
+│   │   ├── dashboard/          # Study Desk
+│   │   ├── diagnostic/         # Adaptive diagnostic & roadmap
+│   │   ├── foundation/         # Learn Studio (chapters & labs)
+│   │   ├── login/              # Sign-in & registration
+│   │   ├── onboarding/         # Goal setup
+│   │   ├── practice/           # Topic drills & reading layout
 │   │   ├── privacy/            # Privacy Policy
-│   │   ├── settings/           # Theme, whiteboard & account preferences
+│   │   ├── settings/           # Preferences
 │   │   ├── terms/              # Terms of Service
-│   │   └── vault/              # Saved & flagged question review vault
+│   │   └── vault/              # Saved questions
 │   ├── components/
-│   │   ├── exam/               # QuestionView, ComparisonCard, SolutionWalkthrough
-│   │   ├── foundation/         # Interactive Concept Labs
-│   │   ├── geometry/           # Vector diagrams & UniversalFigure renderer
-│   │   ├── layout/             # AppShell, navigation & responsive drawers
-│   │   ├── learn/              # TeachingStepCard, Quiz & Bank Practice blocks
-│   │   ├── math/               # KaTeX & rich formatting renderer
-│   │   └── ui/                 # Neo-Brutalist buttons, motion & mascot components
-│   ├── context/                # Client-side lesson & question state providers
+│   │   ├── exam/               # Question views, comparisons & walkthroughs
+│   │   ├── foundation/         # Interactive concept labs
+│   │   ├── geometry/           # Vector diagrams
+│   │   ├── layout/             # App shell & navigation
+│   │   ├── learn/              # Lesson blocks & checks
+│   │   ├── math/               # Math formatting renderer
+│   │   └── ui/                 # Design system primitives
+│   ├── context/                # Client state providers
 │   ├── data/
-│   │   └── curriculum/         # Structured Quant (Ch 1-6) & Verbal (Ch 1-4) lessons
-│   └── types/                  # Shared TypeScript definitions
+│   │   └── curriculum/         # Quantitative & Verbal curriculum data
+│   └── types/                  # TypeScript definitions
 ├── next.config.ts
 ├── package.json
 └── tsconfig.json
@@ -87,50 +84,21 @@ alawigat/
 
 ---
 
-## Local Development
-
-### Prerequisites
-
-- **Node.js** 20+
-- **npm** 10+
-
-### Quick Start
-
-```bash
-# Install dependencies
-npm install
-
-# Start the local development server
-npm run dev
-
-# Type-check and build for production
-npx tsc --noEmit
-npm run build
-```
-
-Open `http://localhost:3000` in your browser.
-
----
-
 ## Release Notes
 
 ### `v3.4.0`
-- **Learn Studio Overhaul**: Rebuilt `/foundation` into a strict **Track > Chapter > Lesson** hierarchy (`Quant` Chapters 1 to 6, `Verbal` Chapters 1 to 4; 28 structured lessons total), removed the `All` and `Reference` tabs, and introduced cohesive `TeachingStepCard`, `GuidedWalkthroughCard`, `LessonQuizCard`, and live `LessonBankPractice` modules.
-- **Expanded Question Bank**: Added **631 newly verified Quantitative & Verbal questions**, bringing the curated bank to **1,636+ items** with normalized `columnA` / `columnB` comparison cards and passage-backed Reading Comprehension sets.
-- **Adaptive Diagnostic Experience**: Added a clear congratulations score summary and a live multi-stage report generation progress view while building the personalized 7-day study roadmap.
-- **Zero Odd-One-Out Content**: Removed all Relationship & Difference / odd-one-out lessons and items in alignment with current exam formats.
+- Rebuilt Learn Studio into sequential **Quantitative (Ch. 1 to 6)** and **Verbal (Ch. 1 to 4)** tracks with 28 structured lessons and passage-backed comprehension checks.
+- Expanded the question bank to **1,636 verified questions** (`976 Quantitative`, `660 Verbal`).
+- Added live staged report generation progress to the Adaptive Diagnostic results view.
 
 ### `v3.3.0`
-- Introduced the dedicated split-pane **Reading Comprehension** layout with paragraph highlighting.
-- Added full `**bold**` inline markdown support inside KaTeX math text rendering.
+- Added the split-pane Reading Comprehension layout and enhanced inline formatting inside math expressions.
 
 ### `v3.2.0`
-- Full **Neo-Brutalist UI** redesign with custom icon pack, borderless turtle mascot system, 10-variant `BrutalButton` library, and smooth spring-driven transitions.
+- Introduced the Neo-Brutalist interface, custom module icon pack, and updated motion system.
 
 ---
 
 ## Credits
 
 Created and maintained by **Ali Abu Harrah** ([@vexcorez](https://github.com/vexcorez)).
-
-Built with precision for students preparing for the Saudi Qiyas General Aptitude Test.
