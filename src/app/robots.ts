@@ -13,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
           'Google-Extended',
           'OAI-SearchBot',
         ],
-        allow: ['/', '/login', '/privacy', '/terms', '/llms.txt'],
+        allow: ['/', '/guides', '/guides/', '/login', '/privacy', '/terms', '/llms.txt'],
         disallow: ['/admin', '/api/', '/settings'],
       },
     ],

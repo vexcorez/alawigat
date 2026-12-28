@@ -127,7 +127,7 @@ export default function HomePage() {
         <nav className="hidden md:flex items-center gap-6 font-mono text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
           <a href="#about-gat" className="hover:text-[var(--text-primary)]">What is GAT</a>
           <a href="#compare" className="hover:text-[var(--text-primary)]">Compare</a>
-          <a href="#modules" className="hover:text-[var(--text-primary)]">Modules</a>
+          <Link href="/guides" className="hover:text-[var(--text-primary)]">Free Guides</Link>
           <a href="#sampler" className="hover:text-[var(--text-primary)]">Try Check</a>
           <a href="#faq" className="hover:text-[var(--text-primary)]">FAQ</a>
         </nav>
@@ -654,6 +654,7 @@ export default function HomePage() {
               <img src="/icons/discord.png" alt="Discord" className="w-5 h-5 object-contain" />
               <span>Discord</span>
             </a>
+            <Link href="/guides" className="hover:text-[var(--text-primary)]">Free Guides</Link>
             <Link href="/login" className="hover:text-[var(--text-primary)]">Sign In</Link>
             <Link href="/terms" className="hover:text-[var(--text-primary)]">Terms</Link>
             <Link href="/privacy" className="hover:text-[var(--text-primary)]">Privacy</Link>
