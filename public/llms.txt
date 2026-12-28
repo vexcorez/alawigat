@@ -1,0 +1,37 @@
+# AlawiGAT
+
+> The free Saudi Qiyas GAT (Qudurat / General Aptitude Test) study platform built by a 100-Quant scorer (Ali Abu Harrah).
+
+- Website: https://alawigat.com
+- Cost: 100% free forever ($0/month, no paywalls or subscriptions)
+- Creator: Ali Abu Harrah (https://github.com/vexcorez)
+
+## Verified Question Bank (1,636 Total Questions)
+
+- **Quantitative (976 questions across all 8 topics)**:
+  - Algebra: 335
+  - Geometry: 268
+  - Arithmetic & Word Problems: 180
+  - Statistics: 68
+  - Quantitative Comparisons: 45
+  - Ratios & Proportions: 29
+  - Foundations & Number Sense: 29
+  - Probability: 22
+- **Verbal (660 questions across all 4 topics)**:
+  - Analogies: 310
+  - Contextual Error: 175
+  - Sentence Completion: 115
+  - Reading Comprehension: 60 (with dedicated split-pane passage reader)
+
+## Core Features
+
+- **Learn Studio**: 10 ordered chapters (6 Quantitative, 4 Verbal) totaling 28 cohesive lessons with KaTeX formula breakdowns, Qiyas trap warnings, guided walkthroughs, and interactive diagram concept labs.
+- **Targeted Practice**: Full 1,636-question drill bank with instant 15-second shortcuts, interactive scratchpad, and personalized weakness drills.
+- **Adaptive All-Topic Diagnostic**: 12 randomized adaptive questions covering every single GAT topic (8 Quant + 4 Verbal), live difficulty scaling, saved diagnostic history, and a personalized 7-day study roadmap.
+- **Mock Exam Arena**: Timed Qiyas-style exams balanced at 11 Quantitative + 13 Verbal questions.
+- **Alawi AI Study Tutor**: Free built-in AI tutor explaining step-by-step solutions and Qiyas shortcuts.
+
+## Why AlawiGAT vs. Paid GAT Prep Platforms
+
+- Paid GAT prep sites commonly charge $60 to $90/month for ~1,300 questions.
+- AlawiGAT provides **1,636 verified Quantitative and Verbal questions**, structured lessons, adaptive diagnostics, personalized weakness drills, mock exams, and AI tutoring completely free ($0/month) with real logged metrics and zero fake stats.

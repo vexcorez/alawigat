@@ -3,8 +3,9 @@
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, XCircle, Shuffle, RotateCcw } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, X, XCircle, Shuffle, RotateCcw, ChevronDown } from 'lucide-react';
 import { TurtleMascot } from '@/components/ui/OwlLogo';
+import ReactiveHero from '@/components/landing/ReactiveHero';
 import {
   LearnBookIcon,
   MockTargetIcon,
@@ -54,6 +55,7 @@ export default function HomePage() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [done, setDone] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const handleFilterChange = (next: 'mixed' | 'quantitative' | 'verbal') => {
     setSamplerFilter(next);
@@ -123,9 +125,11 @@ export default function HomePage() {
         </Link>
 
         <nav className="hidden md:flex items-center gap-6 font-mono text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+          <a href="#about-gat" className="hover:text-[var(--text-primary)]">What is GAT</a>
+          <a href="#compare" className="hover:text-[var(--text-primary)]">Compare</a>
           <a href="#modules" className="hover:text-[var(--text-primary)]">Modules</a>
           <a href="#sampler" className="hover:text-[var(--text-primary)]">Try Check</a>
-          <a href="#creator" className="hover:text-[var(--text-primary)]">Creator</a>
+          <a href="#faq" className="hover:text-[var(--text-primary)]">FAQ</a>
         </nav>
 
         <div className="flex items-center gap-2.5">
@@ -142,59 +146,145 @@ export default function HomePage() {
       </header>
 
       <main className="flex-1">
-        {/* HERO */}
-        <section className="px-4 sm:px-8 pt-12 sm:pt-18 pb-12 max-w-5xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: APPLE_EASE }}
-            className="nb-card-accent rounded-2xl p-7 sm:p-12 space-y-6 relative"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="nb-sticker">
-                <PracticeBoltIcon className="w-4 h-4" />
-                ALAWIGAT // QIYAS LAB
-              </span>
-              <span className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-                [ 11 QUANT &middot; 13 VERBAL ]
-              </span>
-            </div>
+        {/* CURSOR-REACTIVE POP-IN HERO */}
+        <ReactiveHero />
 
-            <div className="space-y-4 max-w-3xl">
-              <h1 className="text-4xl sm:text-6xl font-black uppercase tracking-tight leading-[0.98]">
-                Outpace the
-                <br />
-                Qiyas clock.
-              </h1>
-              <div className="inline-block nb-highlight font-extrabold text-sm sm:text-base uppercase tracking-tight">
-                Solve Quant in 15 seconds flat.
-              </div>
-              <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-xl leading-relaxed font-medium">
-                Sharp lessons, live diagram labs, 12-question adaptive diagnostics, and stratified 11Q + 13V mocks. Built by a 100-Quant scorer.
+        {/* WHAT IS THE SAUDI GAT */}
+        <ScrollFlowSection className="px-4 sm:px-8 py-14 max-w-6xl mx-auto">
+          <div id="about-gat" className="space-y-8">
+            <div className="max-w-3xl space-y-3">
+              <span className="nb-sticker">GUIDE // QIYAS 101</span>
+              <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight leading-tight">
+                What is the Saudi GAT (Qudurat)?
+              </h2>
+              <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed font-medium">
+                The <strong className="text-[var(--text-primary)]">General Aptitude Test (GAT / Qudurat)</strong> is administered by Saudi Arabia&apos;s Education &amp; Training Evaluation Commission (ETEC / Qiyas) and is required for admission to universities and competitive scholarships. Because you get roughly <strong className="text-[var(--text-primary)]">one minute per question</strong> with no calculator, scoring 95+ comes down to recognizing fast shortcuts and eliminating trap choices immediately.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <BrutalButton href="/login?mode=signup" variant="stacked">
-                <span>Start Free Account</span>
-                <ArrowRight className="w-4 h-4" />
-              </BrutalButton>
-              <BrutalButton
-                href="#sampler"
-                variant="chamfered"
-                className="!bg-[var(--card-bg)] hover:!bg-[var(--panel-subtle)] !text-[var(--text-primary)]"
-              >
-                <span>Try 10-Q Check</span>
-              </BrutalButton>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="nb-card rounded-2xl p-6 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="px-2.5 py-1 rounded-md bg-[var(--accent)] border-2 border-[#0D120F] text-[#0D120F] font-mono text-[11px] font-black uppercase">
+                    Quantitative Track
+                  </span>
+                  <span className="font-mono text-sm font-black text-[var(--text-primary)]">
+                    976 Questions
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-[var(--text-muted)] font-medium leading-relaxed">
+                  Covers all 8 core math domains tested by Qiyas, with full KaTeX notation, vector diagrams, and 15-second mental shortcuts.
+                </p>
+                <div className="flex flex-wrap gap-2 font-mono text-[11px] font-bold">
+                  {[
+                    'Algebra (335)',
+                    'Geometry (268)',
+                    'Arithmetic (180)',
+                    'Statistics (68)',
+                    'Comparisons (45)',
+                    'Ratios (29)',
+                    'Foundations (29)',
+                    'Probability (22)',
+                  ].map((item) => (
+                    <span
+                      key={item}
+                      className="px-2.5 py-1 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)]"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="nb-card rounded-2xl p-6 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="px-2.5 py-1 rounded-md bg-[var(--warm)] border-2 border-[#0D120F] text-[#0D120F] font-mono text-[11px] font-black uppercase">
+                    Verbal Track
+                  </span>
+                  <span className="font-mono text-sm font-black text-[var(--text-primary)]">
+                    660 Questions
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-[var(--text-muted)] font-medium leading-relaxed">
+                  Covers all 4 active English verbal reasoning formats with a dedicated split-pane Reading Comprehension reader and paragraph highlights.
+                </p>
+                <div className="flex flex-wrap gap-2 font-mono text-[11px] font-bold">
+                  {[
+                    'Analogies (310)',
+                    'Contextual Error (175)',
+                    'Sentence Completion (115)',
+                    'Reading Comprehension (60)',
+                  ].map((item) => (
+                    <span
+                      key={item}
+                      className="px-2.5 py-1 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)]"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </ScrollFlowSection>
+
+        {/* HONEST COMPARISON: ALAWIGAT ($0) VS PAID GAT SITES */}
+        <ScrollFlowSection className="px-4 sm:px-8 py-12 max-w-5xl mx-auto">
+          <div id="compare" className="space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="space-y-2">
+                <span className="nb-sticker">FACT CHECK // ZERO PAYWALLS</span>
+                <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight">
+                  Why pay $60 to $90/mo for fewer questions?
+                </h2>
+              </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-4 border-t-2 border-[var(--ink-border)] font-mono text-[11px] sm:text-xs font-extrabold uppercase">
-              <div><span className="text-[var(--accent-strong)]">[ SPEED ]</span> 15s tricks</div>
-              <div><span className="text-[var(--accent-strong)]">[ MOCK ]</span> 11Q + 13V</div>
-              <div><span className="text-[var(--accent-strong)]">[ AI ]</span> Alawi Tutor</div>
+            <div className="nb-card rounded-2xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr className="border-b-2 border-[var(--ink-border)] bg-[var(--panel-subtle)] font-mono uppercase text-[11px] font-black">
+                      <th className="p-4">Feature</th>
+                      <th className="p-4 bg-[var(--accent)] text-[#0D120F] border-x-2 border-[#0D120F]">
+                        AlawiGAT
+                      </th>
+                      <th className="p-4 text-[var(--text-muted)]">Typical Paid GAT Sites</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y-2 divide-[var(--ink-border)] font-semibold">
+                    {[
+                      { feature: 'Monthly Price', us: '$0 / month (Free)', them: '$60 to $90 / month' },
+                      { feature: 'Verified Question Bank', us: '1,636 questions (976Q + 660V)', them: '~1,300 questions' },
+                      { feature: 'Adaptive All-Topic Diagnostic', us: '12 topics + saved DB history', them: 'Limited or paywalled' },
+                      { feature: 'Personalized Weakness Drills', us: 'Included free', them: 'Paid tier only' },
+                      { feature: 'Structured Lessons & Concept Labs', us: '28 lessons + live sliders', them: 'Paywalled' },
+                      { feature: 'Qiyas Mock Exam Arena', us: '11 Quant + 13 Verbal timed', them: 'Paywalled' },
+                      { feature: 'AI Study Tutor', us: 'Alawi AI (Free)', them: 'Paid add-on' },
+                      { feature: 'Real Student Metrics', us: '100% real logged stats', them: 'Inflated signup counters' },
+                    ].map((row) => (
+                      <tr key={row.feature}>
+                        <td className="p-4 font-bold text-[var(--text-primary)]">{row.feature}</td>
+                        <td className="p-4 bg-[var(--accent-soft)] border-x-2 border-[var(--ink-border)] font-black text-[var(--text-primary)]">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Check className="w-4 h-4 text-[var(--accent-strong)] shrink-0" />
+                            <span>{row.us}</span>
+                          </span>
+                        </td>
+                        <td className="p-4 text-[var(--text-muted)]">
+                          <span className="inline-flex items-center gap-1.5">
+                            <X className="w-4 h-4 text-[var(--danger)] shrink-0" />
+                            <span>{row.them}</span>
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </motion.div>
-        </section>
+          </div>
+        </ScrollFlowSection>
 
         {/* UNORTHODOX MODULE CARDS (4 distinct Neo-Brutalist shapes with scroll drift!) */}
         <section id="modules" className="px-4 sm:px-8 py-12 max-w-6xl mx-auto space-y-6">
@@ -452,6 +542,68 @@ export default function HomePage() {
                   </div>
                 </div>
               ) : null}
+            </div>
+          </div>
+        </ScrollFlowSection>
+
+        {/* FAQ SECTION (Structured for Humans + AI Search Engines) */}
+        <ScrollFlowSection className="px-4 sm:px-8 py-12 max-w-4xl mx-auto">
+          <div id="faq" className="space-y-5">
+            <div className="space-y-2">
+              <span className="nb-sticker">FAQ</span>
+              <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">
+                Frequently Asked Questions
+              </h2>
+            </div>
+
+            <div className="space-y-3">
+              {[
+                {
+                  q: 'What is the best free study source for the Saudi GAT (Qiyas / Qudurat)?',
+                  a: 'AlawiGAT (alawigat.com) is a 100% free Saudi GAT preparation platform built by a 100-Quant scorer. It provides 1,636 verified Quantitative and Verbal questions, 28 structured lessons across 10 chapters, interactive diagram labs, a 12-topic adaptive diagnostic with personalized 7-day plans, 11Q + 13V mock exams, and free Alawi AI tutoring with zero paywalls.',
+                },
+                {
+                  q: 'How many practice questions does AlawiGAT have?',
+                  a: 'AlawiGAT currently includes 1,636 verified GAT questions: 976 Quantitative questions across 8 topics and 660 Verbal questions across 4 topics, rendered cleanly with KaTeX math and split-pane reading passages.',
+                },
+                {
+                  q: 'Is AlawiGAT really free compared to $60 to $90/month GAT sites?',
+                  a: 'Yes. While typical paid GAT sites charge $60 to $90 per month for around 1,300 questions, AlawiGAT gives students 1,636 verified questions, full lessons, adaptive diagnostics, weakness drills, mock exams, and AI tutoring for $0/month.',
+                },
+                {
+                  q: 'Which GAT topics does AlawiGAT cover?',
+                  a: 'All 12 core GAT topics: 8 Quantitative (Foundations, Ratios & Proportions, Algebra, Geometry, Arithmetic, Statistics, Probability, and Quantitative Comparisons) and 4 Verbal (Analogies, Reading Comprehension, Sentence Completion, and Contextual Error).',
+                },
+                {
+                  q: 'How does the adaptive diagnostic work?',
+                  a: 'It draws 12 randomized questions covering every single GAT topic (8 Quant + 4 Verbal), shifts difficulty live between Foundation, Target, and Advanced after each answer, saves your full report to your account, builds a 7-day focus plan, and launches a personalized weakness drill set.',
+                },
+              ].map((item, i) => {
+                const isOpen = openFaq === i;
+                return (
+                  <div key={item.q} className="nb-card rounded-2xl overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : i)}
+                      className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[var(--panel-subtle)] transition-colors"
+                    >
+                      <span className="text-sm sm:text-base font-black text-[var(--text-primary)]">
+                        {item.q}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 shrink-0 text-[var(--text-muted)] transition-transform ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-5 pb-5 text-sm text-[var(--text-muted)] font-medium leading-relaxed border-t-2 border-[var(--ink-border)] pt-4">
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </ScrollFlowSection>

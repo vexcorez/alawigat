@@ -37,8 +37,20 @@ const GAT_PACE_TARGET_SECONDS = 60;
 function PracticeContent() {
   const searchParams = useSearchParams();
   const isVaultMode = searchParams.get('mode') === 'vault';
+  const isWeaknessMode = searchParams.get('mode') === 'weakness';
+  const topicsParam = searchParams.get('topics');
+  const countParam = Number(searchParams.get('count') || 12);
   const topicParam = searchParams.get('topic');
   const qParam = searchParams.get('q');
+
+  const weaknessTopics = useMemo(
+    () =>
+      (topicsParam || '')
+        .split(',')
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean),
+    [topicsParam]
+  );
 
   const {
     questions,
@@ -70,8 +82,39 @@ function PracticeContent() {
       const mistakes = getMistakes();
       if (mistakes.length > 0) return mistakes.map((m) => m.question);
     }
+    if (isWeaknessMode && weaknessTopics.length > 0) {
+      const targetCount = Math.min(Math.max(Number.isFinite(countParam) ? countParam : 12, 6), 24);
+      const buckets = weaknessTopics
+        .map((topicKey) => {
+          const matches = questions.filter((q) => (q.topic || '').toLowerCase() === topicKey);
+          const copy = [...matches];
+          for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+          }
+          return copy;
+        })
+        .filter((b) => b.length > 0);
+
+      if (buckets.length > 0) {
+        const picked: typeof questions = [];
+        let round = 0;
+        while (picked.length < targetCount) {
+          let addedThisRound = false;
+          for (const bucket of buckets) {
+            if (round < bucket.length && picked.length < targetCount) {
+              picked.push(bucket[round]);
+              addedThisRound = true;
+            }
+          }
+          if (!addedThisRound) break;
+          round += 1;
+        }
+        return picked;
+      }
+    }
     return questions;
-  }, [isVaultMode, getMistakes, questions]);
+  }, [isVaultMode, isWeaknessMode, weaknessTopics, countParam, getMistakes, questions]);
 
   const filteredQuestions = useMemo(() => {
     return basePool.filter((q) => {
@@ -423,6 +466,32 @@ function PracticeContent() {
         </div>
       )}
 
+      {isWeaknessMode && weaknessTopics.length > 0 && (
+        <div className="bg-[var(--accent)] border-b-2 border-[#0D120F] text-[#0D120F] px-4 py-2.5 text-xs font-bold">
+          <div className="flex flex-wrap items-center justify-between gap-2 max-w-7xl mx-auto w-full">
+            <div className="flex flex-wrap items-center gap-2">
+              <Zap className="w-4 h-4 fill-current shrink-0" />
+              <span className="font-black uppercase tracking-wide">
+                Personalized Weakness Drill ({filteredQuestions.length} questions)
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {weaknessTopics.map((t) => (
+                  <span
+                    key={t}
+                    className="px-2 py-0.5 rounded-md bg-[#0D120F] text-[#F5F4EC] font-mono text-[10px] font-bold uppercase"
+                  >
+                    {t.replace(/_/g, ' ')}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <Link href="/practice" className="underline font-black text-xs shrink-0">
+              Exit Weakness Drill
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Top Practice Toolbar */}
       <div className="surface-bar border-b border-[var(--border-subtle)] px-3 sm:px-6 py-3 sticky top-16 z-30">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-2.5">
@@ -434,6 +503,8 @@ function PracticeContent() {
               <span>
                 {isVaultMode
                   ? 'Mistake Review'
+                  : isWeaknessMode
+                  ? 'Weakness Drill'
                   : activeFilter === 'pinned'
                   ? 'Pinned Bank'
                   : topicParam
