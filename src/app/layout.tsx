@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { Plus_Jakarta_Sans, JetBrains_Mono, Dancing_Script } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { QuestionStoreProvider } from '@/context/QuestionStore';
@@ -15,6 +15,13 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-mono',
+  display: 'swap',
+});
+
+const dancingScript = Dancing_Script({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-signature',
   display: 'swap',
 });
 
@@ -174,7 +181,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} overflow-x-hidden`}
+      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} ${dancingScript.variable} overflow-x-hidden`}
     >
       <body className="font-sans antialiased min-h-screen overflow-x-hidden bg-[var(--bg-primary)] text-[var(--text-primary)]">
         <script

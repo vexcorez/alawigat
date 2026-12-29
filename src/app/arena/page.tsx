@@ -17,11 +17,12 @@ import {
   CheckCircle2,
   X,
   LayoutGrid,
-  Check,
   Shuffle,
-  RotateCcw,
   Lock,
   AlertTriangle,
+  History,
+  ArrowRight,
+  Layers,
 } from 'lucide-react';
 import type { GATQuestion, OptionId, ExamStateMap, QuestionExamState } from '@/types/gat';
 import { useQuestionStore } from '@/context/QuestionStore';
@@ -30,13 +31,87 @@ import { useQuestionTime } from '@/hooks/useQuestionTime';
 import QuestionView from '@/components/exam/QuestionView';
 import ReportQuestionModal from '@/components/exam/ReportQuestionModal';
 import { MockExamConfiguratorModal } from '@/components/exam/MockExamConfiguratorModal';
+import MockExamResultsView, {
+  type MockExamReport,
+  type MockReviewItem,
+  type MockSectionSummary,
+  type MockTopicStat,
+} from '@/components/exam/MockExamResultsView';
 import AppShell from '@/components/layout/AppShell';
+import { TurtleMascot } from '@/components/ui/OwlLogo';
+import { BrutalButton } from '@/components/ui/BrutalPrimitives';
+import { BOUNCY_SPRING } from '@/components/ui/MotionPrimitives';
 
-const QUANT_SECTION_COUNT = 11;
-const VERBAL_SECTION_COUNT = 13;
-const TOTAL_EXAM_QUESTIONS = QUANT_SECTION_COUNT + VERBAL_SECTION_COUNT; // 24
-const SECTION_DURATION_SECONDS = 25 * 60; // 25 minutes per CBT section
-const TOTAL_EXAM_DURATION_SECONDS = 50 * 60; // 50 minutes total (11 Quant + 13 Verbal = 24 questions)
+const QUANT_PER_SECTION = 11;
+const VERBAL_PER_SECTION = 13;
+const QS_PER_SECTION = QUANT_PER_SECTION + VERBAL_PER_SECTION; // 24
+const DEFAULT_SECTION_MINUTES = 25;
+const HISTORY_KEY = 'alawigat_mock_exam_history_v2';
+
+interface BuiltExamPayload {
+  sections: GATQuestion[][]; // each section = 11 Quant + 13 Verbal
+  sectionsCount: number;
+  durationPerSectionSeconds: number;
+  examTitle: string;
+}
+
+interface CatalogPreset {
+  id: string;
+  title: string;
+  desc: string;
+  sections: number;
+  minutesPerSection: number;
+  badge: string;
+  accent: 'accent' | 'warm' | 'card';
+}
+
+const MOCK_CATALOG: CatalogPreset[] = [
+  {
+    id: '1',
+    title: 'Official 4-Section Full Mock',
+    desc: 'True Saudi Qiyas structure: 4 locked sections, each with 11 Math + 13 English (96 questions total).',
+    sections: 4,
+    minutesPerSection: 25,
+    badge: 'OFFICIAL 4-SEC',
+    accent: 'accent',
+  },
+  {
+    id: '2',
+    title: 'Single Section Sprint',
+    desc: 'One focused 24-question block (11 Math + 13 English) when you want a fast timed checkup.',
+    sections: 1,
+    minutesPerSection: 25,
+    badge: '24Q SPRINT',
+    accent: 'warm',
+  },
+  {
+    id: '3',
+    title: 'Half-Length 2-Section Mock',
+    desc: 'Two locked sections (48 questions total) to train stamina and section transitions.',
+    sections: 2,
+    minutesPerSection: 25,
+    badge: '48Q HALF',
+    accent: 'card',
+  },
+  {
+    id: '4',
+    title: 'Geometry & Ratios Full Mock',
+    desc: '4 full sections weighted toward geometry, diagrams, ratios, and proportions in Math.',
+    sections: 4,
+    minutesPerSection: 25,
+    badge: 'MATH FOCUS',
+    accent: 'card',
+  },
+  {
+    id: '5',
+    title: '95+ Advanced Full Mock',
+    desc: '4 full sections drawing tougher target and advanced questions for top-percentile prep.',
+    sections: 4,
+    minutesPerSection: 25,
+    badge: '95+ CHALLENGE',
+    accent: 'card',
+  },
+];
 
 function fisherYatesShuffle<T>(items: T[]): T[] {
   const arr = [...items];
@@ -47,139 +122,152 @@ function fisherYatesShuffle<T>(items: T[]): T[] {
   return arr;
 }
 
-/**
- * Evenly distributes `targetCount` questions across all topic buckets using
- * round-robin sampling over Fisher-Yates shuffled buckets.
- */
-function sampleStratifiedByTopic(
+function sampleStratifiedUnique(
   pool: GATQuestion[],
   targetCount: number,
+  globalUsedIds: Set<string>,
   cyclePrefix: string
 ): GATQuestion[] {
   if (pool.length === 0 || targetCount <= 0) return [];
 
+  const freshPool = pool.filter((q) => !globalUsedIds.has(q.id));
+  const sourcePool = freshPool.length >= targetCount ? freshPool : pool;
+
   const buckets = new Map<string, GATQuestion[]>();
-  for (const q of pool) {
+  for (const q of sourcePool) {
     const key = (q.topic || 'general').toLowerCase();
     const list = buckets.get(key);
     if (list) list.push(q);
     else buckets.set(key, [q]);
   }
 
-  const shuffledTopicKeys = fisherYatesShuffle(Array.from(buckets.keys()));
-  const shuffledBuckets = shuffledTopicKeys.map((k) => fisherYatesShuffle(buckets.get(k)!));
+  const shuffledKeys = fisherYatesShuffle(Array.from(buckets.keys()));
+  const shuffledBuckets = shuffledKeys.map((k) => fisherYatesShuffle(buckets.get(k)!));
 
   const picked: GATQuestion[] = [];
-  const usedIds = new Set<string>();
   let round = 0;
 
-  // Round-robin through topics so every lesson gets even representation
   while (picked.length < targetCount) {
-    let addedInRound = false;
+    let added = false;
     for (const bucket of shuffledBuckets) {
       if (picked.length >= targetCount) break;
       if (round < bucket.length) {
         const candidate = bucket[round];
-        picked.push(candidate);
-        usedIds.add(candidate.id);
-        addedInRound = true;
+        if (!picked.some((p) => p.id === candidate.id)) {
+          picked.push(candidate);
+          globalUsedIds.add(candidate.id);
+          added = true;
+        }
       }
     }
-    if (!addedInRound) break;
-    round++;
+    if (!added) break;
+    round += 1;
   }
 
-  // Only cycle if the entire pool has fewer items than targetCount
+  // Fallback fill if filtered pool is smaller than needed
   let cycle = 1;
   while (picked.length < targetCount) {
     const fallback = fisherYatesShuffle(pool);
     for (const q of fallback) {
       if (picked.length >= targetCount) break;
-      picked.push({ ...q, id: `${q.id}-${cyclePrefix}${cycle}` });
+      const syntheticId = globalUsedIds.has(q.id) ? `${q.id}-${cyclePrefix}${cycle}` : q.id;
+      globalUsedIds.add(syntheticId);
+      picked.push(syntheticId === q.id ? q : { ...q, id: syntheticId });
     }
-    cycle++;
+    cycle += 1;
   }
 
   return fisherYatesShuffle(picked);
 }
 
-function buildExamQuestions(
+function normalizeDiff(d?: string): 'foundation' | 'target' | 'advanced' {
+  const s = (d || '').toLowerCase();
+  if (s === 'easy' || s === 'foundation') return 'foundation';
+  if (s === 'hard' || s === 'advanced') return 'advanced';
+  return 'target';
+}
+
+function buildExamSections(
   pool: GATQuestion[],
   examId: string | null,
-  _mode: string | null,
+  sectionsParam: string | null,
+  timeParam: string | null,
   difficultyParam: string | null,
-  topicsParam: string | null,
-  _countParam: string | null
-): { questions: GATQuestion[]; sectionsCount: number; durationPerSectionSeconds: number } {
-  if (!pool || pool.length === 0) {
-    return { questions: [], sectionsCount: 2, durationPerSectionSeconds: SECTION_DURATION_SECONDS };
-  }
+  topicsParam: string | null
+): BuiltExamPayload {
+  const preset = MOCK_CATALOG.find((p) => p.id === examId);
+  const rawSections = preset
+    ? preset.sections
+    : Number(sectionsParam || 4);
+  const sectionsCount = Math.min(Math.max(Number.isFinite(rawSections) ? rawSections : 4, 1), 4);
+  const rawMins = preset ? preset.minutesPerSection : Number(timeParam || DEFAULT_SECTION_MINUTES);
+  const minsPerSec = Math.min(Math.max(Number.isFinite(rawMins) ? rawMins : 25, 10), 45);
+  const examTitle = preset
+    ? preset.title
+    : `Custom ${sectionsCount}-Section Mock Exam`;
 
-  const sectionsCount = 2; // Section 1 (11 Quant) & Section 2 (13 Verbal)
-  const durationPerSectionSeconds = SECTION_DURATION_SECONDS;
+  if (!pool || pool.length === 0) {
+    return {
+      sections: [],
+      sectionsCount,
+      durationPerSectionSeconds: minsPerSec * 60,
+      examTitle,
+    };
+  }
 
   let quantPool = pool.filter((q) => q.category === 'quantitative');
   let verbalPool = pool.filter((q) => q.category === 'verbal');
-
   if (quantPool.length === 0) quantPool = pool;
   if (verbalPool.length === 0) verbalPool = pool;
 
-  let filteredQuants: GATQuestion[] = quantPool;
-  let filteredVerbals: GATQuestion[] = verbalPool;
-
-  if (examId === '2') {
-    const geoAndRatio = quantPool.filter(
+  if (examId === '4') {
+    const geoRatio = quantPool.filter(
       (q) => q.topic === 'geometry' || q.topic === 'ratio_and_proportions' || Boolean(q.figure)
     );
-    if (geoAndRatio.length >= QUANT_SECTION_COUNT) filteredQuants = geoAndRatio;
-  } else if (examId === '3') {
-    const speedQuants = quantPool.filter(
-      (q) =>
-        q.topic === 'basics_and_founding' ||
-        q.topic === 'algebra' ||
-        q.topic === 'comparison' ||
-        Boolean(q.speedShortcut || q.shortcutRule)
-    );
-    if (speedQuants.length >= QUANT_SECTION_COUNT) filteredQuants = speedQuants;
-  } else if (examId === '4') {
-    const hardQuants = quantPool.filter((q) => q.difficulty === 'advanced' || q.difficulty === 'target');
-    const hardVerbals = verbalPool.filter((q) => q.difficulty === 'advanced' || q.difficulty === 'target');
-    if (hardQuants.length >= QUANT_SECTION_COUNT) filteredQuants = hardQuants;
-    if (hardVerbals.length >= VERBAL_SECTION_COUNT) filteredVerbals = hardVerbals;
+    if (geoRatio.length >= QUANT_PER_SECTION * 2) quantPool = geoRatio;
+  } else if (examId === '5') {
+    const hardQ = quantPool.filter((q) => normalizeDiff(q.difficulty) !== 'foundation');
+    const hardV = verbalPool.filter((q) => normalizeDiff(q.difficulty) !== 'foundation');
+    if (hardQ.length >= QUANT_PER_SECTION * 2) quantPool = hardQ;
+    if (hardV.length >= VERBAL_PER_SECTION * 2) verbalPool = hardV;
   } else if (!examId) {
-    let customQuants = [...quantPool];
-    let customVerbals = [...verbalPool];
-
     if (topicsParam) {
-      const topList = topicsParam.toLowerCase().split(',');
-      const matchedQ = customQuants.filter((q) =>
-        topList.some((t) => q.topic?.toLowerCase().includes(t) || q.category?.toLowerCase().includes(t))
+      const topicSet = new Set(
+        topicsParam
+          .toLowerCase()
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean)
       );
-      if (matchedQ.length > 0) customQuants = matchedQ;
-
-      const matchedV = customVerbals.filter((q) =>
-        topList.some((t) => q.topic?.toLowerCase().includes(t) || q.category?.toLowerCase().includes(t))
-      );
-      if (matchedV.length > 0) customVerbals = matchedV;
+      const qFiltered = quantPool.filter((q) => topicSet.has((q.topic || '').toLowerCase()));
+      const vFiltered = verbalPool.filter((q) => topicSet.has((q.topic || '').toLowerCase()));
+      if (qFiltered.length >= QUANT_PER_SECTION) quantPool = qFiltered;
+      if (vFiltered.length >= VERBAL_PER_SECTION) verbalPool = vFiltered;
     }
-
     if (difficultyParam && difficultyParam !== 'balanced') {
-      const diffQ = customQuants.filter((q) => q.difficulty === difficultyParam);
-      if (diffQ.length > 0) customQuants = diffQ;
-      const diffV = customVerbals.filter((q) => q.difficulty === difficultyParam);
-      if (diffV.length > 0) customVerbals = diffV;
+      const target = normalizeDiff(difficultyParam);
+      const qDiff = quantPool.filter((q) => normalizeDiff(q.difficulty) === target);
+      const vDiff = verbalPool.filter((q) => normalizeDiff(q.difficulty) === target);
+      if (qDiff.length >= QUANT_PER_SECTION) quantPool = qDiff;
+      if (vDiff.length >= VERBAL_PER_SECTION) verbalPool = vDiff;
     }
-
-    filteredQuants = customQuants;
-    filteredVerbals = customVerbals;
   }
 
-  // Stratified even distribution: 11 Quant (Section 1) + 13 Verbal (Section 2)
-  const selectedQuants = sampleStratifiedByTopic(filteredQuants, QUANT_SECTION_COUNT, 'qcycle');
-  const selectedVerbals = sampleStratifiedByTopic(filteredVerbals, VERBAL_SECTION_COUNT, 'vcycle');
+  const globalUsedIds = new Set<string>();
+  const sections: GATQuestion[][] = [];
 
-  const finalQuestions: GATQuestion[] = [...selectedQuants, ...selectedVerbals];
-  return { questions: finalQuestions, sectionsCount, durationPerSectionSeconds };
+  for (let s = 1; s <= sectionsCount; s++) {
+    const qPart = sampleStratifiedUnique(quantPool, QUANT_PER_SECTION, globalUsedIds, `s${s}q`);
+    const vPart = sampleStratifiedUnique(verbalPool, VERBAL_PER_SECTION, globalUsedIds, `s${s}v`);
+    sections.push([...qPart, ...vPart]);
+  }
+
+  return {
+    sections,
+    sectionsCount,
+    durationPerSectionSeconds: minsPerSec * 60,
+    examTitle,
+  };
 }
 
 function ArenaContent() {
@@ -188,115 +276,115 @@ function ArenaContent() {
   const examIdParam = searchParams.get('exam');
   const modeParam = searchParams.get('mode');
   const sessionParam = searchParams.get('session');
+  const sectionsParam = searchParams.get('sections');
+  const timeParam = searchParams.get('time');
+  const difficultyParam = searchParams.get('difficulty');
+  const topicsParam = searchParams.get('topics');
 
   const isExamActive = Boolean(examIdParam || modeParam);
 
   const { questions, recordAttempt } = useQuestionStore();
   const submitted = useRef(false);
 
+  const [examPayload, setExamPayload] = useState<BuiltExamPayload>({
+    sections: [],
+    sectionsCount: 4,
+    durationPerSectionSeconds: DEFAULT_SECTION_MINUTES * 60,
+    examTitle: 'Official 4-Section Full Mock',
+  });
   const [activeSection, setActiveSection] = useState<number>(1);
   const [completedSections, setCompletedSections] = useState<number[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [examState, setExamState] = useState<ExamStateMap>({});
+  const [sectionTimers, setSectionTimers] = useState<Record<number, number>>({});
+  const [totalTimeSeconds, setTotalTimeSeconds] = useState(0);
+
   const [isConfiguratorOpen, setIsConfiguratorOpen] = useState(false);
   const [isMobilePaletteOpen, setIsMobilePaletteOpen] = useState(false);
   const [isConfirmNextSectionModalOpen, setIsConfirmNextSectionModalOpen] = useState(false);
-
-  // Dynamic Exam Questions: exactly 24 questions (11 Quant Section 1 + 13 Verbal Section 2)
-  const [activeExamQuestions, setActiveExamQuestions] = useState<GATQuestion[]>([]);
-  const totalSections = 2;
-
-  // Pre-exam launch confirmation dialog state
-  const [pendingLaunchExam, setPendingLaunchExam] = useState<{
-    examId: string;
-    title: string;
-    questions: number;
-    duration: string;
-  } | null>(null);
-
-  // Timers for Section 1 and Section 2
-  const [sectionTimers, setSectionTimers] = useState<Record<number, number>>({
-    1: SECTION_DURATION_SECONDS,
-    2: SECTION_DURATION_SECONDS,
-  });
-  const [totalTimeSeconds, setTotalTimeSeconds] = useState(TOTAL_EXAM_DURATION_SECONDS);
-
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isEndModalOpen, setIsEndModalOpen] = useState(false);
+  const [pendingLaunchPreset, setPendingLaunchPreset] = useState<CatalogPreset | null>(null);
 
-  // Generate or restore randomized exam questions
+  // Dedicated Results Screen (separate from /analytics)
+  const [completedReport, setCompletedReport] = useState<MockExamReport | null>(null);
+  const [viewingSavedReport, setViewingSavedReport] = useState(false);
+  const [pastReports, setPastReports] = useState<MockExamReport[]>([]);
+
+  // Load saved mock history from localStorage
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setPastReports(parsed);
+      }
+    } catch {}
+  }, []);
+
+  // Build or restore active mock exam sections
   useEffect(() => {
     if (!isExamActive || questions.length === 0) return;
-    const storageKey = `alawigat_exam_pool_${examIdParam || modeParam || 'custom'}`;
 
-    if (sessionParam) {
-      // Fresh launch requested: rebuild randomized questions
-      const built = buildExamQuestions(
+    const storageKey = `alawigat_mock_v2_${examIdParam || modeParam || 'custom'}_${sectionsParam || ''}_${difficultyParam || ''}`;
+    let built: BuiltExamPayload | null = null;
+
+    if (!sessionParam) {
+      try {
+        const saved = sessionStorage.getItem(storageKey);
+        if (saved) {
+          const parsed = JSON.parse(saved) as BuiltExamPayload;
+          if (parsed?.sections && Array.isArray(parsed.sections) && parsed.sections.length > 0) {
+            built = parsed;
+          }
+        }
+      } catch {}
+    }
+
+    if (!built) {
+      built = buildExamSections(
         questions,
         examIdParam,
-        modeParam,
-        searchParams.get('difficulty'),
-        searchParams.get('topics'),
-        searchParams.get('count')
+        sectionsParam,
+        timeParam,
+        difficultyParam,
+        topicsParam
       );
-      setActiveExamQuestions(built.questions);
-      setActiveSection(1);
-      setCompletedSections([]);
-      setCurrentIndex(0);
       try {
         sessionStorage.setItem(storageKey, JSON.stringify(built));
       } catch {}
-      return;
     }
 
-    try {
-      const saved = sessionStorage.getItem(storageKey);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed?.questions && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
-          setActiveExamQuestions(parsed.questions);
-          return;
-        }
-      }
-    } catch {}
-
-    const built = buildExamQuestions(
-      questions,
-      examIdParam,
-      modeParam,
-      searchParams.get('difficulty'),
-      searchParams.get('topics'),
-      searchParams.get('count')
-    );
-    setActiveExamQuestions(built.questions);
-    try {
-      sessionStorage.setItem(storageKey, JSON.stringify(built));
-    } catch {}
-  }, [isExamActive, examIdParam, modeParam, sessionParam, questions, searchParams]);
-
-  // Strict Slicing: Section 1 = Questions 0..10 (11 Quant), Section 2 = Questions 11..23 (13 Verbal)
-  const sectionQuestions = useMemo(() => {
-    if (activeExamQuestions.length === 0) return [];
-    if (activeSection === 1) {
-      return activeExamQuestions.slice(0, QUANT_SECTION_COUNT);
+    const initTimers: Record<number, number> = {};
+    for (let s = 1; s <= built.sectionsCount; s++) {
+      initTimers[s] = built.durationPerSectionSeconds;
     }
-    return activeExamQuestions.slice(QUANT_SECTION_COUNT, TOTAL_EXAM_QUESTIONS);
-  }, [activeExamQuestions, activeSection]);
 
-  // Per-question state map across entire exam
-  const [examState, setExamState] = useState<ExamStateMap>({});
-
-  useEffect(() => {
     submitted.current = false;
+    setCompletedReport(null);
+    setViewingSavedReport(false);
+    setExamPayload(built);
     setExamState({});
-    setSectionTimers({ 1: SECTION_DURATION_SECONDS, 2: SECTION_DURATION_SECONDS });
-    setTotalTimeSeconds(TOTAL_EXAM_DURATION_SECONDS);
+    setSectionTimers(initTimers);
+    setTotalTimeSeconds(built.sectionsCount * built.durationPerSectionSeconds);
     setActiveSection(1);
     setCompletedSections([]);
     setCurrentIndex(0);
-  }, [examIdParam, modeParam, sessionParam]);
+  }, [isExamActive, examIdParam, modeParam, sessionParam, sectionsParam, timeParam, difficultyParam, topicsParam, questions]);
 
+  const totalSections = examPayload.sectionsCount;
+  const totalExamQuestions = examPayload.sections.reduce((sum, s) => sum + s.length, 0);
+  const totalExamDuration = totalSections * examPayload.durationPerSectionSeconds;
+  const sectionQuestions = useMemo(
+    () => examPayload.sections[activeSection - 1] || [],
+    [examPayload.sections, activeSection]
+  );
   const activeQuestion = sectionQuestions[currentIndex] || sectionQuestions[0];
-  const questionTime = useQuestionTime(activeQuestion?.id, isExamActive && !isEndModalOpen, `${examIdParam}-${modeParam}-${sessionParam}`);
+  const questionTime = useQuestionTime(
+    activeQuestion?.id,
+    isExamActive && !isEndModalOpen && !completedReport,
+    `${examIdParam}-${modeParam}-${sessionParam}`
+  );
 
   const currentState: QuestionExamState = useMemo(() => {
     if (!activeQuestion) {
@@ -319,35 +407,31 @@ function ArenaContent() {
     );
   }, [activeQuestion, examState]);
 
-  // Section countdown timer tick with automatic non-reversible section advancement
+  // Countdown timer with automatic non-reversible section advance
   useEffect(() => {
-    if (!isExamActive || isEndModalOpen) return;
+    if (!isExamActive || isEndModalOpen || completedReport || examPayload.sections.length === 0) return;
 
     const timer = setInterval(() => {
       setSectionTimers((prev) => {
-        const currentRemaining = prev[activeSection] ?? SECTION_DURATION_SECONDS;
-        if (currentRemaining <= 1) {
-          if (activeSection === 1) {
-            // Auto complete Section 1 and advance to Section 2
-            setCompletedSections((c) => (c.includes(1) ? c : [...c, 1]));
-            setActiveSection(2);
+        const remaining = prev[activeSection] ?? examPayload.durationPerSectionSeconds;
+        if (remaining <= 1) {
+          if (activeSection < totalSections) {
+            setCompletedSections((c) => (c.includes(activeSection) ? c : [...c, activeSection]));
+            setActiveSection(activeSection + 1);
             setCurrentIndex(0);
           } else {
-            // Section 2 timer expired -> submit exam
             setIsEndModalOpen(true);
           }
-          return prev;
+          return { ...prev, [activeSection]: 0 };
         }
-        return { ...prev, [activeSection]: currentRemaining - 1 };
+        return { ...prev, [activeSection]: remaining - 1 };
       });
-
       setTotalTimeSeconds((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [isExamActive, activeSection, isEndModalOpen]);
+  }, [isExamActive, activeSection, totalSections, isEndModalOpen, completedReport, examPayload.sections.length, examPayload.durationPerSectionSeconds]);
 
-  // Statistics for active section
   const sectionStats = useMemo(() => {
     let answered = 0;
     let flagged = 0;
@@ -356,16 +440,19 @@ function ArenaContent() {
       if (state?.selectedOption) answered++;
       if (state?.isFlagged) flagged++;
     });
-    return {
-      answered,
-      flagged,
-      remaining: sectionQuestions.length - answered,
-    };
+    return { answered, flagged, remaining: sectionQuestions.length - answered };
   }, [sectionQuestions, examState]);
+
+  const totalAnsweredCount = useMemo(
+    () =>
+      examPayload.sections
+        .flat()
+        .filter((q) => Boolean(examState[q.id]?.selectedOption)).length,
+    [examPayload.sections, examState]
+  );
 
   const handleSelectOption = (optId: OptionId) => {
     if (!activeQuestion) return;
-
     setExamState((prev) => ({
       ...prev,
       [activeQuestion.id]: {
@@ -405,332 +492,473 @@ function ArenaContent() {
     }));
   };
 
-  // Progression from Section 1 to Section 2 (Strict Non-Reversible)
-  const handleProceedToSectionTwo = () => {
-    setCompletedSections((prev) => (prev.includes(1) ? prev : [...prev, 1]));
-    setActiveSection(2);
-    setCurrentIndex(0);
-    setIsConfirmNextSectionModalOpen(false);
-  };
-
-  // Switch section intent handler
-  const handleSwitchSection = (secNum: number) => {
-    if (secNum === activeSection) return;
-
-    // Rule 1: Cannot go back to Section 1 if it has already been completed
-    if (completedSections.includes(secNum)) {
+  const handleAdvanceSection = () => {
+    if (activeSection >= totalSections) {
+      setIsConfirmNextSectionModalOpen(false);
+      setIsEndModalOpen(true);
       return;
     }
+    setCompletedSections((prev) => (prev.includes(activeSection) ? prev : [...prev, activeSection]));
+    setActiveSection(activeSection + 1);
+    setCurrentIndex(0);
+    setIsConfirmNextSectionModalOpen(false);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
-    // Rule 2: Cannot jump to Section 2 while Section 1 is incomplete without explicit confirmation
-    if (secNum === 2 && !completedSections.includes(1)) {
+  const handleSwitchSection = (secNum: number) => {
+    if (secNum === activeSection) return;
+    if (completedSections.includes(secNum)) return; // Locked forever
+    if (secNum === activeSection + 1) {
       setIsConfirmNextSectionModalOpen(true);
       return;
     }
-
-    setActiveSection(secNum);
-    setCurrentIndex(0);
   };
 
-  // Final Exam Submission & Real Telemetry Persistence
   const handleSubmitExam = () => {
-    if (submitted.current || activeExamQuestions.length === 0) return;
+    if (submitted.current || examPayload.sections.length === 0) return;
     submitted.current = true;
     setIsEndModalOpen(false);
+
     const createdAt = new Date().toISOString();
-    const cloudAnswers = activeExamQuestions.flatMap(q => {
-      const state = examState[q.id];
-      return state?.selectedOption ? [{ id: crypto.randomUUID(), questionId: q.id.replace(/-[qv]cycle\d+$/, ''), selectedOption: state.selectedOption,
-        isCorrect: state.selectedOption === q.correctOption, seconds: questionTime(q.id), createdAt }] : [];
-    });
+    const usedSeconds = Math.max(1, totalExamDuration - totalTimeSeconds);
+    const items: MockReviewItem[] = [];
+    const sectionSummaries: MockSectionSummary[] = [];
+    const topicMap = new Map<
+      string,
+      { topic: string; category: 'quantitative' | 'verbal'; correct: number; total: number }
+    >();
+    const cloudAnswers: Array<{
+      id: string;
+      questionId: string;
+      selectedOption: string;
+      isCorrect: boolean;
+      seconds: number;
+      createdAt: string;
+    }> = [];
 
-    // 1. Record each answered question into QuestionStore practice stats and attempts
-    activeExamQuestions.forEach((q) => {
-      const state = examState[q.id];
-      if (state?.selectedOption) {
-        const isCorrect = state.selectedOption === q.correctOption;
-        const normalizedId = q.id.replace(/-[qv]cycle\d+$/, '');
-        recordAttempt({
-          questionId: normalizedId,
-          selectedOption: state.selectedOption,
+    let totalCorrect = 0;
+    let totalQ = 0;
+    let totalV = 0;
+    let quantCorrect = 0;
+    let verbalCorrect = 0;
+
+    examPayload.sections.forEach((secQs, secIdx) => {
+      const secNum = secIdx + 1;
+      let sCorrect = 0;
+      let sqCorrect = 0;
+      let sqTotal = 0;
+      let svCorrect = 0;
+      let svTotal = 0;
+
+      secQs.forEach((q, qIdx) => {
+        const state = examState[q.id];
+        const selected = state?.selectedOption || null;
+        const isCorrect = selected === q.correctOption;
+        const secondsSpent = questionTime(q.id);
+        const normalizedId = q.id.replace(/-s\d+[qv]\d+$/, '');
+
+        if (selected) {
+          recordAttempt({
+            questionId: normalizedId,
+            selectedOption: selected,
+            isCorrect,
+            timestamp: Date.now(),
+            timeSpentSeconds: secondsSpent,
+            sessionType: 'mock_exam',
+          });
+          cloudAnswers.push({
+            id: crypto.randomUUID(),
+            questionId: normalizedId,
+            selectedOption: selected,
+            isCorrect,
+            seconds: secondsSpent,
+            createdAt,
+          });
+        }
+
+        if (q.category === 'quantitative') {
+          sqTotal += 1;
+          totalQ += 1;
+          if (isCorrect) {
+            sqCorrect += 1;
+            quantCorrect += 1;
+          }
+        } else {
+          svTotal += 1;
+          totalV += 1;
+          if (isCorrect) {
+            svCorrect += 1;
+            verbalCorrect += 1;
+          }
+        }
+        if (isCorrect) {
+          sCorrect += 1;
+          totalCorrect += 1;
+        }
+
+        const tKey = (q.topic || q.category).toLowerCase();
+        const existing = topicMap.get(tKey) || {
+          topic: tKey,
+          category: q.category,
+          correct: 0,
+          total: 0,
+        };
+        existing.total += 1;
+        if (isCorrect) existing.correct += 1;
+        topicMap.set(tKey, existing);
+
+        items.push({
+          sectionNumber: secNum,
+          questionIndexInSection: qIdx,
+          question: q,
+          selectedOption: selected,
           isCorrect,
-          timestamp: Date.now(),
-          timeSpentSeconds: questionTime(q.id),
-          sessionType: 'mock_exam',
+          isFlagged: Boolean(state?.isFlagged),
+          secondsSpent,
         });
-      }
+      });
+
+      sectionSummaries.push({
+        sectionNumber: secNum,
+        total: secQs.length,
+        correct: sCorrect,
+        quantCorrect: sqCorrect,
+        quantTotal: sqTotal,
+        verbalCorrect: svCorrect,
+        verbalTotal: svTotal,
+      });
     });
 
-    // 2. Compute scores and record exam history
-    const correctCount = activeExamQuestions.filter(
-      (q) => examState[q.id]?.selectedOption === q.correctOption
-    ).length;
-    const quantCorrect = activeExamQuestions
-      .slice(0, QUANT_SECTION_COUNT)
-      .filter((q) => examState[q.id]?.selectedOption === q.correctOption).length;
-    const verbalCorrect = activeExamQuestions
-      .slice(QUANT_SECTION_COUNT, TOTAL_EXAM_QUESTIONS)
-      .filter((q) => examState[q.id]?.selectedOption === q.correctOption).length;
+    const topicStats: MockTopicStat[] = Array.from(topicMap.values())
+      .map((t) => ({
+        ...t,
+        accuracyPct: Math.round((t.correct / Math.max(t.total, 1)) * 100),
+      }))
+      .sort((a, b) => a.accuracyPct - b.accuracyPct);
 
-    void queueLearningEvent({ id: crypto.randomUUID(), type: 'mock_exam', examId: examIdParam || modeParam || 'custom',
-      totalQuestions: activeExamQuestions.length, correctCount, seconds: TOTAL_EXAM_DURATION_SECONDS - totalTimeSeconds,
-      createdAt, answers: cloudAnswers, sections: [
-        { name: 'Quantitative', correct: quantCorrect, total: activeExamQuestions.slice(0, QUANT_SECTION_COUNT).length },
-        { name: 'Verbal', correct: verbalCorrect, total: activeExamQuestions.slice(QUANT_SECTION_COUNT, TOTAL_EXAM_QUESTIONS).length },
-      ] });
+    const weakList = topicStats.filter((t) => t.accuracyPct < 70).map((t) => t.topic);
+    const weaknessTopics =
+      weakList.length > 0 ? weakList.slice(0, 5) : topicStats.slice(0, 2).map((t) => t.topic);
 
+    const rawPct = Math.round((totalCorrect / Math.max(totalExamQuestions, 1)) * 100);
+    // Realistic projected GAT scaled score (weighted Qiyas curve floor 50 -> 100)
+    const projectedScore = Math.min(100, Math.max(50, Math.round(50 + rawPct * 0.5)));
+
+    const report: MockExamReport = {
+      id: `mock-${Date.now()}`,
+      examTitle: examPayload.examTitle,
+      examId: examIdParam || modeParam || 'custom',
+      date: createdAt,
+      sectionsCount: totalSections,
+      totalQuestions: totalExamQuestions,
+      correctCount: totalCorrect,
+      quantCorrect,
+      quantTotal: totalQ,
+      verbalCorrect,
+      verbalTotal: totalV,
+      projectedScore,
+      totalTimeSeconds: usedSeconds,
+      avgSecondsPerQuestion: Math.round((usedSeconds / Math.max(totalExamQuestions, 1)) * 10) / 10,
+      sectionSummaries,
+      topicStats,
+      weaknessTopics,
+      items,
+    };
+
+    // Sync to cloud analytics cleanly without blocking local results view
+    void queueLearningEvent({
+      id: crypto.randomUUID(),
+      type: 'mock_exam',
+      examId: report.examId,
+      totalQuestions: report.totalQuestions,
+      correctCount: report.correctCount,
+      seconds: report.totalTimeSeconds,
+      createdAt,
+      answers: cloudAnswers,
+      sections: sectionSummaries.map((s) => ({
+        name: `Section ${s.sectionNumber}`,
+        correct: s.correct,
+        total: s.total,
+      })),
+    });
+
+    // Save locally for instant revisit in Past Mock Exam Results
     try {
-      const stored = JSON.parse(localStorage.getItem('alawigat_mock_exam_history_v1') || '[]');
-      stored.unshift({
-        examId: examIdParam || 'custom',
-        date: new Date().toISOString(),
-        score: Math.round((correctCount / 24) * 100),
-        totalQuestions: 24,
-        correctCount,
-        quantScore: quantCorrect,
-        verbalScore: verbalCorrect,
-      });
-      localStorage.setItem('alawigat_mock_exam_history_v1', JSON.stringify(stored.slice(0, 20)));
+      const updated = [report, ...pastReports].slice(0, 10);
+      setPastReports(updated);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
     } catch {}
 
-    // 3. Clear session storage cache
-    const storageKey = `alawigat_exam_pool_${examIdParam || modeParam || 'custom'}`;
+    // Clear session pool cache
+    const storageKey = `alawigat_mock_v2_${examIdParam || modeParam || 'custom'}_${sectionsParam || ''}_${difficultyParam || ''}`;
     try {
       sessionStorage.removeItem(storageKey);
     } catch {}
 
-    // 4. Navigate to analytics with updated metrics
-    router.push('/analytics');
+    setViewingSavedReport(false);
+    setCompletedReport(report);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const formatTime = (totalSeconds: number) => {
-    const mins = Math.floor(totalSeconds / 60);
-    const secs = totalSeconds % 60;
+    const mins = Math.floor(Math.max(0, totalSeconds) / 60);
+    const secs = Math.max(0, totalSeconds) % 60;
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const mockExamCatalog = [
-    {
-      id: '1',
-      title: 'Mock Exam 1: Comprehensive Qiyas Baseline',
-      desc: 'Official 24-question format: 11 Quantitative (Section 1) and 13 Verbal (Section 2), evenly distributed across all topics.',
-      questions: 24,
-      duration: '50 Mins',
-      difficulty: 'Official Qiyas Standard',
-    },
-    {
-      id: '2',
-      title: 'Mock Exam 2: Geometry & Proportions Focus',
-      desc: '11 Quantitative (geometry & ratios priority) followed by 13 Verbal questions across all verbal types.',
-      questions: 24,
-      duration: '50 Mins',
-      difficulty: 'Medium',
-    },
-    {
-      id: '3',
-      title: 'Mock Exam 3: Speed & Arithmetic Shortcuts',
-      desc: '11 rapid Quantitative drills followed by 13 evenly spread Verbal reasoning questions.',
-      questions: 24,
-      duration: '50 Mins',
-      difficulty: 'Fast Pace',
-    },
-    {
-      id: '4',
-      title: 'Mock Exam 4: High-Percentile Advanced Challenge',
-      desc: '11 advanced Quantitative questions followed by 13 advanced Verbal questions.',
-      questions: 24,
-      duration: '50 Mins',
-      difficulty: 'Hard (90+ Goal)',
-    },
-    {
-      id: '5',
-      title: 'Mock Exam 5: Final Exam Day Simulation',
-      desc: 'Full 2-section Qiyas CBT simulation: 11 Quant (locked on submit), then 13 Verbal.',
-      questions: 24,
-      duration: '50 Mins',
-      difficulty: 'Exam Day Rigor',
-    },
-  ];
-
   const handleConfirmLaunch = () => {
-    if (!pendingLaunchExam) return;
-    const storageKey = `alawigat_exam_pool_${pendingLaunchExam.examId}`;
-    try {
-      sessionStorage.removeItem(storageKey);
-    } catch {}
-    router.push(`/arena?exam=${pendingLaunchExam.examId}&session=${Date.now()}`);
-    setPendingLaunchExam(null);
+    if (!pendingLaunchPreset) return;
+    router.push(`/arena?exam=${pendingLaunchPreset.id}&session=${Date.now()}`);
+    setPendingLaunchPreset(null);
   };
 
   const handleReshuffleExam = () => {
-    const storageKey = `alawigat_exam_pool_${examIdParam || modeParam || 'custom'}`;
-    try {
-      sessionStorage.removeItem(storageKey);
-    } catch {}
-    const newSession = Date.now();
     const currentParams = new URLSearchParams(searchParams.toString());
-    currentParams.set('session', newSession.toString());
+    currentParams.set('session', Date.now().toString());
     router.push(`/arena?${currentParams.toString()}`);
-    setActiveSection(1);
-    setCompletedSections([]);
-    setCurrentIndex(0);
-    setExamState({});
   };
 
-  // ── Catalog View (If no exam is active) ──
+  // ── 1. Dedicated Results View (Shows right after submit or when opening a saved mock) ──
+  if (completedReport) {
+    return (
+      <AppShell>
+        <MockExamResultsView
+          report={completedReport}
+          isSavedView={viewingSavedReport}
+          onRetake={() => {
+            const targetId = completedReport.examId;
+            setCompletedReport(null);
+            setViewingSavedReport(false);
+            if (targetId && MOCK_CATALOG.some((p) => p.id === targetId)) {
+              router.push(`/arena?exam=${targetId}&session=${Date.now()}`);
+            } else {
+              router.push(`/arena?mode=custom&sections=${completedReport.sectionsCount}&session=${Date.now()}`);
+            }
+          }}
+          onBackToCatalog={() => {
+            setCompletedReport(null);
+            setViewingSavedReport(false);
+            router.push('/arena');
+          }}
+        />
+      </AppShell>
+    );
+  }
+
+  // ── 2. Catalog View (When no exam is running) ──
   if (!isExamActive) {
     return (
       <AppShell>
-        <div className="max-w-6xl mx-auto px-4 sm:px-8 py-8 space-y-10 animate-in fade-in duration-300">
-          
-          {/* Header */}
-          <div className="bg-[var(--card-bg)] blueprint-surface rounded-2xl border border-[var(--border-subtle)] p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)] border border-[var(--accent)]/20">
-                <Target className="w-3.5 h-3.5" />
-                <span>Qiyas CBT Format</span>
+        <div className="max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-8">
+          {/* Header Banner */}
+          <div className="nb-card-accent rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="flex items-start gap-4">
+              <TurtleMascot variant="speed" className="w-16 h-16 sm:w-20 sm:h-20 shrink-0" animateHover={false} />
+              <div className="space-y-2">
+                <span className="nb-sticker">
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>4-Section Qiyas CBT Format</span>
+                </span>
+                <h1 className="text-2xl sm:text-4xl font-black uppercase tracking-tight">
+                  Mock Exam Arena
+                </h1>
+                <p className="text-xs sm:text-sm text-[var(--text-muted)] font-medium max-w-2xl leading-relaxed">
+                  Every section contains <strong className="text-[var(--text-primary)]">11 Quantitative + 13 Verbal</strong> questions (24 Qs per section). The official full mock runs <strong className="text-[var(--text-primary)]">4 locked sections (96 Qs)</strong> with zero duplicate questions and instant projected GAT score results.
+                </p>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] tracking-tight">
-                Mock Exam Center
-              </h1>
-              <p className="text-xs sm:text-sm text-[var(--text-muted)]">
-                Official 24-question timed simulations: 11 Quantitative (Section 1) &middot; 13 Verbal (Section 2), evenly distributed across every lesson with non-reversible CBT progression.
-              </p>
             </div>
 
-            <button
-              type="button"
+            <BrutalButton
+              variant="chamfered"
               onClick={() => setIsConfiguratorOpen(true)}
-              className="px-5 py-3 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-bold text-xs transition-all flex items-center gap-2 shadow-sm shrink-0 tactile-press"
+              className="shrink-0"
             >
               <Sliders className="w-4 h-4" />
-              <span>Customize Exam</span>
-            </button>
+              <span>Custom Exam Builder</span>
+            </BrutalButton>
           </div>
 
-          {/* Exam Catalog Grid */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-[var(--text-primary)]">Official Mock Exam Catalog</h2>
-              <span className="text-xs text-[var(--text-muted)] font-semibold">5 Timed CBT Presets</span>
+          {/* Preset Catalog Grid */}
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight">
+                Mock Exam Presets
+              </h2>
+              <span className="font-mono text-xs font-bold text-[var(--text-muted)]">
+                [ 5 READY-TO-LAUNCH SIMULATIONS ]
+              </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {mockExamCatalog.map((exam) => (
-                <motion.div
-                  key={exam.id}
-                  whileHover={{ y: -2 }}
-                  transition={{ duration: 0.2 }}
-                  className="nb-card rounded-2xl p-6 shadow-xs hover:border-[var(--accent)]/40 transition-all flex flex-col justify-between space-y-5"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="w-8 h-8 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] font-extrabold font-mono text-xs flex items-center justify-center border border-[var(--accent)]/20">
-                        {exam.id}
-                      </span>
-                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--panel-subtle)] text-[var(--text-muted)]">
-                        {exam.difficulty}
-                      </span>
-                    </div>
+              {MOCK_CATALOG.map((exam) => {
+                const totalQs = exam.sections * QS_PER_SECTION;
+                const totalMins = exam.sections * exam.minutesPerSection;
+                const badgeTone =
+                  exam.accent === 'accent'
+                    ? 'bg-[var(--accent)] text-[#0D120F]'
+                    : exam.accent === 'warm'
+                    ? 'bg-[var(--warm)] text-[#0D120F]'
+                    : 'bg-[var(--panel-subtle)] text-[var(--text-primary)]';
 
-                    <div>
-                      <h3 className="font-bold text-base text-[var(--text-primary)] leading-snug">
-                        {exam.title}
-                      </h3>
-                      <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
-                        {exam.desc}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-3 text-xs font-semibold text-[var(--text-muted)] pt-1">
-                      <span className="flex items-center gap-1.5">
-                        <Target className="w-3.5 h-3.5 text-[var(--accent)]" />
-                        {exam.questions} Qs (11 Quant &middot; 13 Verbal)
-                      </span>
-                      <span>&bull;</span>
-                      <span className="flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-[var(--warm)]" />
-                        {exam.duration}
-                      </span>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setPendingLaunchExam({
-                        examId: exam.id,
-                        title: exam.title,
-                        questions: exam.questions,
-                        duration: exam.duration,
-                      })
-                    }
-                    className="w-full py-3 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all tactile-press"
+                return (
+                  <motion.div
+                    key={exam.id}
+                    whileHover={{ y: -3 }}
+                    transition={BOUNCY_SPRING}
+                    className="nb-card rounded-2xl p-6 flex flex-col justify-between gap-5"
                   >
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>Launch Mock Exam {exam.id}</span>
-                  </button>
-                </motion.div>
-              ))}
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="w-9 h-9 rounded-xl bg-[#0D120F] text-[var(--accent)] font-mono font-black text-sm flex items-center justify-center border-2 border-[#0D120F]">
+                          0{exam.id}
+                        </span>
+                        <span
+                          className={`px-2.5 py-1 rounded-md border-2 border-[#0D120F] font-mono text-[10px] font-black uppercase ${badgeTone}`}
+                        >
+                          {exam.badge}
+                        </span>
+                      </div>
+
+                      <div>
+                        <h3 className="font-black text-base uppercase tracking-tight leading-snug">
+                          {exam.title}
+                        </h3>
+                        <p className="text-xs text-[var(--text-muted)] font-medium mt-1 leading-relaxed">
+                          {exam.desc}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 font-mono text-[11px] font-bold pt-1">
+                        <div className="p-2 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)] text-center">
+                          {exam.sections} {exam.sections === 1 ? 'Sec' : 'Secs'} &middot; {totalQs} Qs
+                        </div>
+                        <div className="p-2 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)] text-center">
+                          {totalMins} min
+                        </div>
+                      </div>
+                    </div>
+
+                    <BrutalButton
+                      variant={exam.id === '1' ? 'stacked' : 'split'}
+                      fullWidth
+                      onClick={() => setPendingLaunchPreset(exam)}
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      <span>Launch Mock 0{exam.id}</span>
+                    </BrutalButton>
+                  </motion.div>
+                );
+              })}
             </div>
-          </div>
+          </section>
+
+          {/* Past Mock Exam Results (Strictly separate from Practice stats) */}
+          <section className="nb-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base sm:text-lg font-black uppercase tracking-tight flex items-center gap-2">
+                <History className="w-4 h-4 text-[var(--accent-strong)]" />
+                <span>Past Mock Exam Results</span>
+              </h2>
+              <span className="font-mono text-[11px] font-bold text-[var(--text-muted)]">
+                {pastReports.length} saved
+              </span>
+            </div>
+
+            {pastReports.length === 0 ? (
+              <p className="text-xs sm:text-sm font-medium text-[var(--text-muted)]">
+                No mock exams finished yet. Your projected GAT score, section scores, and full question review will appear here right after you finish any mock.
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {pastReports.map((rep) => (
+                  <div
+                    key={rep.id}
+                    className="p-4 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)] flex flex-wrap items-center justify-between gap-3"
+                  >
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2 py-0.5 rounded-md bg-[var(--accent)] border border-[#0D120F] text-[#0D120F] font-mono text-[10px] font-black uppercase">
+                          Projected: {rep.projectedScore}/100
+                        </span>
+                        <span className="font-bold text-sm truncate">{rep.examTitle}</span>
+                      </div>
+                      <div className="font-mono text-[11px] font-bold text-[var(--text-muted)]">
+                        {rep.correctCount}/{rep.totalQuestions} overall &middot; Math {rep.quantCorrect}/{rep.quantTotal} &middot; Eng {rep.verbalCorrect}/{rep.verbalTotal} &middot; {new Date(rep.date).toLocaleDateString()}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setViewingSavedReport(true);
+                        setCompletedReport(rep);
+                        if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="px-3.5 py-2 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--accent-soft)] font-mono text-[11px] font-black uppercase cursor-pointer inline-flex items-center gap-1.5"
+                    >
+                      <span>View Report</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
 
           {/* Launch Confirmation Modal */}
           <AnimatePresence>
-            {pendingLaunchExam && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 ">
+            {pendingLaunchPreset && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                  initial={{ opacity: 0, scale: 0.94, y: 12 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                  className="w-full max-w-md bg-[var(--card-bg)] border-2 border-[var(--ink-border)] rounded-2xl p-6 shadow-2xl space-y-5 text-[var(--text-primary)]"
+                  transition={BOUNCY_SPRING}
+                  className="w-full max-w-md bg-[var(--card-bg)] border-2 border-[#0D120F] rounded-2xl p-6 shadow-[8px_8px_0px_#0D120F] space-y-5 text-[var(--text-primary)]"
                 >
-                  <div className="flex items-center justify-between pb-3 border-b border-[var(--ink-border)]">
+                  <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--ink-border)]">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-[var(--accent)] text-[#0D120F] border-2 border-[#0D120F] font-black flex items-center justify-center font-bold text-xs">
-                        <ShieldCheck className="w-5 h-5 text-white" />
+                      <div className="w-10 h-10 rounded-xl bg-[var(--accent)] border-2 border-[#0D120F] text-[#0D120F] flex items-center justify-center">
+                        <ShieldCheck className="w-5 h-5" />
                       </div>
                       <div>
-                        <h3 className="font-bold text-base text-[var(--text-primary)]">Begin Exam Simulation Now?</h3>
-                        <p className="text-xs text-zinc-400">Strict CBT Progression Policy</p>
+                        <h3 className="font-black uppercase text-base">Begin Exam Now?</h3>
+                        <p className="font-mono text-[10px] font-bold uppercase text-[var(--text-muted)]">
+                          Strict CBT Section Lock
+                        </p>
                       </div>
                     </div>
                     <button
                       type="button"
-                      onClick={() => setPendingLaunchExam(null)}
-                      className="p-1 rounded-lg text-zinc-400 hover:text-[var(--text-primary)]"
+                      onClick={() => setPendingLaunchPreset(null)}
+                      className="w-8 h-8 rounded-lg border-2 border-[var(--ink-border)] flex items-center justify-center cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
 
-                  <div className="space-y-3 text-xs text-[var(--text-muted)] leading-relaxed">
-                    <p className="font-semibold text-[var(--text-primary)]">{pendingLaunchExam.title}</p>
-                    <div className="p-3.5 rounded-2xl bg-[var(--panel-subtle)] border-2 border-[var(--ink-border)] flex items-center justify-between font-mono font-bold text-[var(--text-primary)]">
-                      <span>24 Questions (11 Quant &middot; 13 Verbal)</span>
-                      <span>50 Mins Total</span>
+                  <div className="space-y-3 text-xs leading-relaxed">
+                    <p className="font-black text-sm">{pendingLaunchPreset.title}</p>
+                    <div className="p-3.5 rounded-xl bg-[var(--panel-subtle)] border-2 border-[var(--ink-border)] flex items-center justify-between font-mono font-black">
+                      <span>{pendingLaunchPreset.sections} {pendingLaunchPreset.sections === 1 ? 'Section' : 'Sections'} ({pendingLaunchPreset.sections * QS_PER_SECTION} Qs)</span>
+                      <span>{pendingLaunchPreset.sections * pendingLaunchPreset.minutesPerSection} min</span>
                     </div>
-                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] leading-relaxed">
-                      <strong>CBT Rule:</strong> You will complete Section 1 (11 Quantitative) first. Once you advance to Section 2 (13 Verbal), Section 1 will be permanently locked and non-reversible.
+                    <div className="p-3.5 rounded-xl bg-[var(--warm)] border-2 border-[#0D120F] text-[#0D120F] text-[11px] font-bold leading-relaxed">
+                      Each section contains <strong>11 Math (Q1-Q11) + 13 English (Q12-Q24)</strong>. Once you lock a section and advance, you cannot return to it.
                     </div>
                   </div>
 
-                  <div className="flex gap-3 pt-2">
+                  <div className="flex gap-3 pt-1">
                     <button
                       type="button"
-                      onClick={() => setPendingLaunchExam(null)}
-                      className="flex-1 py-3 rounded-2xl border-2 border-[var(--ink-border)] hover:bg-[var(--panel-subtle)] text-[var(--text-primary)] text-xs font-bold transition-all"
+                      onClick={() => setPendingLaunchPreset(null)}
+                      className="flex-1 py-2.5 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--card-bg)] text-xs font-black uppercase cursor-pointer"
                     >
                       Cancel
                     </button>
-                    <button
-                      type="button"
-                      onClick={handleConfirmLaunch}
-                      className="flex-1 py-3 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-black transition-all shadow-md active:scale-[0.98]"
-                    >
-                      Begin Exam Now
-                    </button>
+                    <BrutalButton variant="split" onClick={handleConfirmLaunch} className="flex-1">
+                      <span>Start Exam</span>
+                    </BrutalButton>
                   </div>
                 </motion.div>
               </div>
@@ -746,136 +974,135 @@ function ArenaContent() {
     );
   }
 
-  // ── Active Live Exam View (Unified Apple Design: Liquid Glass, Silver Accents & Tablet/iPad View) ──
+  // ── 3. Active Live 4-Section Exam View ──
+  const quantSlice = sectionQuestions.slice(0, QUANT_PER_SECTION);
+  const verbalSlice = sectionQuestions.slice(QUANT_PER_SECTION);
+
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans selection:bg-[var(--accent)] selection:text-white transition-colors duration-200">
-      {/* ── Top Examination Control Bar (Liquid Glass & Silver Accents) ── */}
-      <header className="h-16 border-b border-2 border-[var(--ink-border)] bg-[var(--bg-primary)]  px-3 sm:px-6 flex items-center justify-between select-none sticky top-0 z-40 transition-colors duration-300">
-        
-        {/* Left: Exit & Section Switcher */}
-        <div className="flex items-center gap-2 sm:gap-4">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] nb-grid text-[var(--text-primary)] font-sans">
+      {/* Top Examination Bar (Neo-Brutalist) */}
+      <header className="h-16 border-b-2 border-[var(--ink-border)] bg-[var(--bg-primary)] px-3 sm:px-6 flex items-center justify-between gap-2 select-none sticky top-0 z-40">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <Link
             href="/arena"
-            className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[var(--panel-subtle)] hover:bg-[var(--accent-soft)] text-xs text-[var(--text-primary)] transition-colors font-semibold shrink-0 border border-transparent dark:border-white/10"
+            className="px-2.5 sm:px-3 py-1.5 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--panel-subtle)] font-mono text-[11px] font-black uppercase inline-flex items-center gap-1 shrink-0"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Exit Mock Exam</span>
-            <span className="sm:hidden">Exit</span>
+            <span className="hidden sm:inline">Exit</span>
           </Link>
 
-          {/* Section Selector (Enforces Strict CBT Progression: Non-Reversible) */}
-          <div className="hidden md:flex items-center gap-1 bg-[var(--panel-subtle)] p-1 rounded-xl border border-transparent dark:border-white/10">
-            {/* Section 1: Quantitative */}
-            <button
-              type="button"
-              onClick={() => handleSwitchSection(1)}
-              disabled={completedSections.includes(1)}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                activeSection === 1
-                  ? 'bg-[var(--accent)] text-white shadow-xs'
-                  : completedSections.includes(1)
-                  ? 'text-zinc-400 dark:text-[var(--text-muted)] opacity-60 cursor-not-allowed'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] dark:hover:text-white'
-              }`}
-              title={completedSections.includes(1) ? 'Section 1 completed and locked (Non-reversible)' : 'Section 1: Quantitative (11 Qs)'}
-            >
-              {completedSections.includes(1) && <Lock className="w-3 h-3 text-zinc-400" />}
-              <span>Section 1 (Quant)</span>
-            </button>
-
-            {/* Section 2: Verbal */}
-            <button
-              type="button"
-              onClick={() => handleSwitchSection(2)}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                activeSection === 2
-                  ? 'bg-[var(--accent)] text-white shadow-xs'
-                  : !completedSections.includes(1)
-                  ? 'text-zinc-400 dark:text-[var(--text-muted)] opacity-70 hover:text-[var(--text-primary)]'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] dark:hover:text-white'
-              }`}
-              title={!completedSections.includes(1) ? 'Section 2 locked until Section 1 is finished' : 'Section 2: Verbal (13 Qs)'}
-            >
-              {!completedSections.includes(1) && <Lock className="w-3 h-3 text-zinc-400" />}
-              <span>Section 2 (Verbal)</span>
-            </button>
+          {/* Section Pills (S1..S4) */}
+          <div className="hidden md:flex items-center gap-1">
+            {Array.from({ length: totalSections }, (_, i) => {
+              const secNum = i + 1;
+              const isActive = activeSection === secNum;
+              const isDone = completedSections.includes(secNum);
+              const isNext = secNum === activeSection + 1;
+              return (
+                <button
+                  key={secNum}
+                  type="button"
+                  disabled={isDone || (!isActive && !isNext)}
+                  onClick={() => handleSwitchSection(secNum)}
+                  className={`px-2.5 py-1 rounded-lg border-2 font-mono text-[11px] font-black uppercase inline-flex items-center gap-1 transition-all ${
+                    isActive
+                      ? 'bg-[var(--accent)] border-[#0D120F] text-[#0D120F] shadow-[2px_2px_0px_#0D120F]'
+                      : isDone
+                      ? 'bg-[var(--panel-subtle)] border-[var(--border-subtle)] text-[var(--text-muted)] line-through opacity-65 cursor-not-allowed'
+                      : isNext
+                      ? 'bg-[var(--card-bg)] border-[var(--ink-border)] text-[var(--text-primary)] hover:bg-[var(--warm)] hover:text-[#0D120F] cursor-pointer'
+                      : 'bg-[var(--panel-subtle)] border-[var(--border-subtle)] text-[var(--text-muted)] opacity-50 cursor-not-allowed'
+                  }`}
+                >
+                  {isDone && <CheckCircle2 className="w-3 h-3" />}
+                  {!isActive && !isDone && <Lock className="w-3 h-3" />}
+                  <span>S{secNum}</span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Quick Reshuffle Random Questions */}
           <button
             type="button"
             onClick={handleReshuffleExam}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[var(--panel-subtle)] hover:bg-[var(--accent-soft)] text-xs text-[var(--text-primary)] font-semibold transition-colors shrink-0 border border-transparent dark:border-white/10"
-            title="Randomize / Reshuffle exam questions"
+            className="hidden lg:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--panel-subtle)] font-mono text-[11px] font-black uppercase cursor-pointer"
+            title="Start with fresh random questions"
           >
-            <Shuffle className="w-3.5 h-3.5 text-[var(--text-primary)] dark:text-zinc-200" />
-            <span className="hidden lg:inline">Reshuffle</span>
+            <Shuffle className="w-3.5 h-3.5" />
+            <span>New Set</span>
           </button>
         </div>
 
-        {/* Center: Live Timer Pill */}
-        <div className="flex items-center gap-2 bg-[var(--panel-subtle)] border-2 border-[var(--ink-border)] px-3 py-1 rounded-xl shrink-0">
-          <Clock className="w-3.5 h-3.5 text-[var(--text-primary)]" />
-          <span className="text-[var(--text-primary)] font-mono text-xs sm:text-sm font-bold">
-            {formatTime(sectionTimers[activeSection] ?? SECTION_DURATION_SECONDS)}
+        {/* Live Section Timer */}
+        <div className="flex items-center gap-2 bg-[var(--warm)] border-2 border-[#0D120F] shadow-[2px_2px_0px_#0D120F] text-[#0D120F] px-3 py-1 rounded-lg shrink-0 font-mono">
+          <Clock className="w-3.5 h-3.5" />
+          <span className="text-xs sm:text-sm font-black">
+            {formatTime(sectionTimers[activeSection] ?? examPayload.durationPerSectionSeconds)}
           </span>
-          <span className="text-[10px] text-zinc-400 dark:text-[var(--text-muted)] font-mono hidden sm:inline">
-            | Total: {formatTime(totalTimeSeconds)}
+          <span className="hidden sm:inline text-[10px] font-extrabold opacity-75">
+            / {formatTime(totalTimeSeconds)}
           </span>
         </div>
 
-        {/* Right Tools: Palette Trigger, Flag, Finish Exam */}
+        {/* Right Tools */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Mobile Palette Drawer Trigger Button */}
           <button
             type="button"
             onClick={() => setIsMobilePaletteOpen(true)}
-            className="md:hidden p-2 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--card-bg)] text-[var(--text-primary)] hover:bg-[var(--panel-subtle)] transition-colors flex items-center gap-1 text-xs font-semibold"
-            title="Open Question Palette"
+            className="md:hidden px-2.5 py-1.5 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] font-mono text-[11px] font-black flex items-center gap-1 cursor-pointer"
           >
-            <LayoutGrid className="w-4 h-4 text-[var(--text-primary)]" />
-            <span className="hidden xs:inline">{currentIndex + 1}/{sectionQuestions.length}</span>
+            <LayoutGrid className="w-3.5 h-3.5" />
+            <span>{currentIndex + 1}/{sectionQuestions.length}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsReportModalOpen(true)}
-            className="p-2 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--card-bg)] text-[var(--text-muted)] hover:text-[var(--text-primary)] dark:hover:text-white hover:bg-[var(--panel-subtle)] transition-colors"
-            title="Report question error"
+            className="p-2 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--panel-subtle)] cursor-pointer"
+            title="Report question"
           >
-            <Flag className="w-4 h-4" />
+            <Flag className="w-3.5 h-3.5" />
           </button>
 
           <button
             type="button"
             onClick={handleToggleFlag}
-            className={`p-2 rounded-xl border transition-colors ${
+            className={`p-2 rounded-lg border-2 cursor-pointer ${
               currentState.isFlagged
-                ? 'bg-amber-500/10 text-amber-500 border-amber-500/30'
-                : 'border-2 border-[var(--ink-border)] bg-[var(--card-bg)] text-[var(--text-muted)] hover:bg-[var(--panel-subtle)] hover:text-[var(--text-primary)] dark:hover:text-white'
+                ? 'bg-[var(--warm)] border-[#0D120F] text-[#0D120F]'
+                : 'border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--panel-subtle)]'
             }`}
-            title="Flag Question for Review"
+            title="Flag question for review"
           >
-            <Bookmark className={`w-4 h-4 ${currentState.isFlagged ? 'fill-amber-500 text-amber-500' : ''}`} />
+            <Bookmark className={`w-3.5 h-3.5 ${currentState.isFlagged ? 'fill-current' : ''}`} />
           </button>
 
-          <button
-            type="button"
+          <BrutalButton
+            variant="split"
             onClick={() => setIsEndModalOpen(true)}
-            className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-extrabold text-xs transition-all shadow-xs"
+            className="!py-1.5 !px-3 !text-[11px]"
           >
-            Finish Exam
-          </button>
+            Finish
+          </BrutalButton>
         </div>
       </header>
 
-      {/* ── Main Exam Body: Two-Column Desktop & iPad Tablet / Responsive Mobile ── */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 md:p-6 lg:p-8 flex flex-col md:flex-row gap-5 lg:gap-6 items-start justify-between">
-        
-        {/* Left / Center: Question Card & Navigation */}
-        <div className="flex-1 w-full flex flex-col space-y-4">
+      {/* Main Exam Body */}
+      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 flex flex-col md:flex-row gap-5 items-start">
+        <div className="flex-1 w-full min-w-0 space-y-4">
           {activeQuestion ? (
-            <div className="bg-[var(--card-bg)] rounded-2xl border-2 border-[var(--ink-border)] shadow-xs overflow-hidden flex flex-col">
+            <div className="nb-card rounded-2xl overflow-hidden flex flex-col">
+              {/* Sub-badge identifying Section & Math/English block */}
+              <div className="px-4 sm:px-6 py-2.5 bg-[var(--panel-subtle)] border-b-2 border-[var(--ink-border)] flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] font-black uppercase">
+                <span>
+                  Section {activeSection} of {totalSections} &middot;{' '}
+                  {currentIndex < QUANT_PER_SECTION ? 'Part A: Math (Q1-Q11)' : 'Part B: English (Q12-Q24)'}
+                </span>
+                <span className="text-[var(--accent-strong)]">
+                  Question {currentIndex + 1} / {sectionQuestions.length}
+                </span>
+              </div>
+
               <QuestionView
                 key={activeQuestion.id}
                 question={activeQuestion}
@@ -891,217 +1118,189 @@ function ArenaContent() {
                 onOpenReportModal={() => setIsReportModalOpen(true)}
               />
 
-              {/* Bottom Nav Controls with Strict CBT Progression */}
-              <div className="p-4 sm:p-6 border-t border-b-2 border-[var(--ink-border)] flex items-center justify-between gap-3 bg-[var(--panel-subtle)]">
-                <button
-                  type="button"
-                  onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
+              {/* Bottom Navigation */}
+              <div className="p-4 sm:p-5 border-t-2 border-[var(--ink-border)] flex flex-wrap items-center justify-between gap-3 bg-[var(--panel-subtle)]">
+                <BrutalButton
+                  variant="chamfered"
                   disabled={currentIndex === 0}
-                  className="px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl border-2 border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--panel-subtle)] disabled:opacity-30 disabled:pointer-events-none font-bold text-xs text-[var(--text-primary)] transition-colors flex items-center gap-1.5 shadow-xs"
+                  onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
+                  className="!py-2.5 !px-4 !text-xs !bg-[var(--card-bg)] !text-[var(--text-primary)]"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>Previous</span>
-                </button>
+                </BrutalButton>
 
-                <div className="text-xs font-mono font-semibold text-[var(--text-muted)] text-center">
-                  Section {activeSection} ({activeSection === 1 ? 'Quantitative' : 'Verbal'}) &bull; Q{currentIndex + 1} of {sectionQuestions.length}
-                </div>
-
-                {/* Next / Section Transition / Submit Button */}
-                {activeSection === 1 && currentIndex === sectionQuestions.length - 1 ? (
-                  <button
-                    type="button"
-                    onClick={() => setIsConfirmNextSectionModalOpen(true)}
-                    className="px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] font-extrabold text-xs text-white transition-colors flex items-center gap-2 shadow-sm"
-                  >
-                    <span>Complete Section 1 & Proceed to Section 2</span>
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                ) : activeSection === 2 && currentIndex === sectionQuestions.length - 1 ? (
-                  <button
-                    type="button"
-                    onClick={() => setIsEndModalOpen(true)}
-                    className="px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] font-extrabold text-xs text-white transition-colors flex items-center gap-2 shadow-sm"
-                  >
-                    <span>Submit & Finish Exam</span>
-                    <CheckCircle2 className="w-4 h-4" />
-                  </button>
+                {currentIndex === sectionQuestions.length - 1 ? (
+                  activeSection < totalSections ? (
+                    <BrutalButton
+                      variant="stacked"
+                      onClick={() => setIsConfirmNextSectionModalOpen(true)}
+                    >
+                      <span>Lock S{activeSection} &rarr; Start S{activeSection + 1}</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </BrutalButton>
+                  ) : (
+                    <BrutalButton
+                      variant="stacked"
+                      onClick={() => setIsEndModalOpen(true)}
+                    >
+                      <span>Submit &amp; See Score</span>
+                      <CheckCircle2 className="w-4 h-4" />
+                    </BrutalButton>
+                  )
                 ) : (
-                  <button
-                    type="button"
+                  <BrutalButton
+                    variant="split"
                     onClick={() => setCurrentIndex((prev) => Math.min(sectionQuestions.length - 1, prev + 1))}
-                    className="px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] font-extrabold text-xs text-white transition-colors flex items-center gap-1.5 shadow-sm"
                   >
                     <span>Next Question</span>
                     <ChevronRight className="w-4 h-4" />
-                  </button>
+                  </BrutalButton>
                 )}
               </div>
             </div>
           ) : (
-            <div className="p-12 text-center text-zinc-400 font-bold bg-[var(--card-bg)] rounded-2xl border-2 border-[var(--ink-border)]">
-              Loading Section Questions...
+            <div className="nb-card rounded-2xl p-12 text-center font-mono font-bold text-xs text-[var(--text-muted)]">
+              Loading Section {activeSection} ({QUANT_PER_SECTION} Math + {VERBAL_PER_SECTION} English)...
             </div>
           )}
         </div>
 
-        {/* ── DESKTOP & TABLET / IPAD RIGHT SIDEBAR: QUESTION NUMBER BLOCKS ── */}
-        <aside className="hidden md:block w-64 lg:w-72 xl:w-80 shrink-0 sticky top-20 md:top-24 space-y-4">
-          <div className="bg-[var(--card-bg)] rounded-2xl border-2 border-[var(--ink-border)] p-4 sm:p-5 shadow-xs space-y-4">
-            
-            {/* Sidebar Header */}
+        {/* Desktop Navigator Split into Math (1-11) & English (12-24) */}
+        <aside className="hidden md:block w-68 lg:w-76 shrink-0 sticky top-20">
+          <div className="nb-card rounded-2xl p-4 sm:p-5 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--ink-border)]">
               <div>
-                <h3 className="font-bold text-sm text-[var(--text-primary)] dark:text-zinc-100">Question Navigator</h3>
-                <p className="text-[11px] text-zinc-400 dark:text-[var(--text-muted)] font-medium">
-                  Section {activeSection}: {activeSection === 1 ? 'Quantitative' : 'Verbal'} ({sectionQuestions.length} Qs)
+                <h3 className="font-black uppercase text-sm">Section {activeSection} Map</h3>
+                <p className="font-mono text-[10px] font-bold text-[var(--text-muted)]">
+                  {sectionStats.answered}/{sectionQuestions.length} answered
                 </p>
               </div>
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-[var(--panel-subtle)] text-[var(--text-primary)] border border-transparent dark:border-white/10">
-                {sectionStats.answered}/{sectionQuestions.length} Done
+              <span className="px-2 py-0.5 rounded bg-[var(--accent)] border border-[#0D120F] text-[#0D120F] font-mono text-[10px] font-black">
+                {activeSection}/{totalSections}
               </span>
             </div>
 
-            {/* Status Legend */}
-            <div className="flex items-center justify-between text-[10px] font-bold text-[var(--text-muted)] px-1">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-zinc-900 dark:bg-[var(--card-bg)] inline-block" /> Answered
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block" /> Flagged
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[var(--panel-subtle)] border-2 border-[var(--ink-border)] inline-block" /> Unanswered
-              </span>
-            </div>
-
-            {/* Question Number Blocks Grid - 12 Questions per section */}
-            <div className="grid grid-cols-4 gap-2 pt-1 max-h-[380px] overflow-y-auto pr-1 custom-scrollbar">
-              {sectionQuestions.map((q, idx) => {
-                const isCurrent = idx === currentIndex;
-                const state = examState[q.id];
-                const isAnswered = Boolean(state?.selectedOption);
-                const isFlagged = Boolean(state?.isFlagged);
-
-                return (
-                  <button
-                    key={q.id || idx}
-                    type="button"
-                    onClick={() => setCurrentIndex(idx)}
-                    className={`h-10 sm:h-11 md:h-10 rounded-xl text-xs font-mono font-bold transition-all active:scale-95 flex items-center justify-center relative ${
-                      isCurrent
-                        ? 'bg-[var(--accent)] text-white ring-2 ring-[var(--accent)]/35 shadow-sm scale-105 z-10'
-                        : isFlagged
-                        ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/40'
-                        : isAnswered
-                        ? 'bg-[var(--accent)] text-[#0D120F] border-2 border-[#0D120F] font-black font-semibold border border-transparent dark:border-white/10'
-                        : 'bg-[var(--panel-subtle)] text-[var(--text-muted)] hover:bg-[var(--accent-soft)] border-2 border-[var(--ink-border)]'
-                    }`}
-                  >
-                    {idx + 1}
-                    {isFlagged && (
-                      <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Section Switcher Buttons */}
-            <div className="pt-2 border-t border-b-2 border-[var(--ink-border)] space-y-1.5">
-              <div className="text-[11px] font-bold text-zinc-400 dark:text-[var(--text-muted)] uppercase tracking-wider">
-                Exam Sections
+            {/* Math (1-11) */}
+            <div className="space-y-1.5">
+              <div className="font-mono text-[10px] font-black uppercase text-[var(--text-muted)]">
+                Math (Q1 to Q11)
               </div>
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => handleSwitchSection(1)}
-                  disabled={completedSections.includes(1)}
-                  className={`py-2 px-2 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 ${
-                    activeSection === 1
-                      ? 'bg-[var(--accent)] text-white shadow-xs'
-                      : completedSections.includes(1)
-                      ? 'bg-[var(--panel-subtle)]/50 text-zinc-400 dark:text-[var(--text-muted)] cursor-not-allowed opacity-60'
-                      : 'bg-[var(--panel-subtle)] text-[var(--text-muted)] hover:bg-[var(--accent-soft)]'
-                  }`}
-                >
-                  {completedSections.includes(1) && <Lock className="w-3 h-3 text-zinc-400" />}
-                  <span>Sec 1 (Quant)</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSwitchSection(2)}
-                  className={`py-2 px-2 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 ${
-                    activeSection === 2
-                      ? 'bg-[var(--accent)] text-white shadow-xs'
-                      : !completedSections.includes(1)
-                      ? 'bg-[var(--panel-subtle)]/50 text-zinc-400 dark:text-[var(--text-muted)] opacity-70 hover:text-[var(--text-primary)]'
-                      : 'bg-[var(--panel-subtle)] text-[var(--text-muted)] hover:bg-[var(--accent-soft)]'
-                  }`}
-                >
-                  {!completedSections.includes(1) && <Lock className="w-3 h-3 text-zinc-400" />}
-                  <span>Sec 2 (Verbal)</span>
-                </button>
+              <div className="grid grid-cols-4 gap-1.5">
+                {quantSlice.map((q, idx) => {
+                  const isCurrent = idx === currentIndex;
+                  const state = examState[q.id];
+                  const isAnswered = Boolean(state?.selectedOption);
+                  const isFlagged = Boolean(state?.isFlagged);
+                  return (
+                    <button
+                      key={q.id}
+                      type="button"
+                      onClick={() => setCurrentIndex(idx)}
+                      className={`h-9 rounded-lg border-2 font-mono text-xs font-black cursor-pointer transition-all relative ${
+                        isCurrent
+                          ? 'bg-[var(--accent)] border-[#0D120F] text-[#0D120F] shadow-[2px_2px_0px_#0D120F]'
+                          : isFlagged
+                          ? 'bg-[var(--warm)] border-[#0D120F] text-[#0D120F]'
+                          : isAnswered
+                          ? 'bg-[#0D120F] border-[#0D120F] text-[var(--accent)]'
+                          : 'bg-[var(--panel-subtle)] border-[var(--ink-border)] text-[var(--text-muted)]'
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
+            {/* English (12-24) */}
+            <div className="space-y-1.5">
+              <div className="font-mono text-[10px] font-black uppercase text-[var(--text-muted)]">
+                English (Q12 to Q24)
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {verbalSlice.map((q, i) => {
+                  const idx = QUANT_PER_SECTION + i;
+                  const isCurrent = idx === currentIndex;
+                  const state = examState[q.id];
+                  const isAnswered = Boolean(state?.selectedOption);
+                  const isFlagged = Boolean(state?.isFlagged);
+                  return (
+                    <button
+                      key={q.id}
+                      type="button"
+                      onClick={() => setCurrentIndex(idx)}
+                      className={`h-9 rounded-lg border-2 font-mono text-xs font-black cursor-pointer transition-all relative ${
+                        isCurrent
+                          ? 'bg-[var(--accent)] border-[#0D120F] text-[#0D120F] shadow-[2px_2px_0px_#0D120F]'
+                          : isFlagged
+                          ? 'bg-[var(--warm)] border-[#0D120F] text-[#0D120F]'
+                          : isAnswered
+                          ? 'bg-[#0D120F] border-[#0D120F] text-[var(--accent)]'
+                          : 'bg-[var(--panel-subtle)] border-[var(--ink-border)] text-[var(--text-muted)]'
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </aside>
-
       </main>
 
-      {/* ── MOBILE SLIDE-OVER QUESTION PALETTE SHEET (< 768px) ── */}
+      {/* Mobile Question Palette Drawer */}
       <AnimatePresence>
         {isMobilePaletteOpen && (
-          <div className="md:hidden fixed inset-0 z-50 flex justify-end bg-black/60 ">
+          <div className="md:hidden fixed inset-0 z-50 flex justify-end bg-black/70">
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full max-w-xs bg-[var(--card-bg)] border-l border-2 border-[var(--ink-border)] h-full shadow-2xl p-5 flex flex-col justify-between"
+              transition={BOUNCY_SPRING}
+              className="w-full max-w-xs bg-[var(--card-bg)] border-l-2 border-[#0D120F] h-full p-5 flex flex-col justify-between gap-4"
             >
-              <div className="space-y-4">
+              <div className="space-y-4 overflow-y-auto">
                 <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--ink-border)]">
                   <div>
-                    <h3 className="font-bold text-base text-[var(--text-primary)] dark:text-zinc-100">Question Navigator</h3>
-                    <p className="text-xs text-zinc-400 dark:text-[var(--text-muted)]">
-                      Section {activeSection}: {activeSection === 1 ? 'Quantitative' : 'Verbal'} ({sectionStats.answered}/{sectionQuestions.length} answered)
+                    <h3 className="font-black uppercase text-base">Section {activeSection} Map</h3>
+                    <p className="font-mono text-[11px] font-bold text-[var(--text-muted)]">
+                      {sectionStats.answered}/{sectionQuestions.length} done
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setIsMobilePaletteOpen(false)}
-                    className="p-1.5 rounded-lg text-zinc-400 hover:text-[var(--text-primary)] dark:hover:text-white"
+                    className="w-8 h-8 rounded-lg border-2 border-[var(--ink-border)] flex items-center justify-center"
                   >
-                    <X className="w-5 h-5" />
+                    <X className="w-4 h-4" />
                   </button>
                 </div>
 
-                <div className="grid grid-cols-4 gap-2 max-h-[60vh] overflow-y-auto pr-1 custom-scrollbar">
+                <div className="grid grid-cols-4 gap-2">
                   {sectionQuestions.map((q, idx) => {
                     const isCurrent = idx === currentIndex;
                     const state = examState[q.id];
                     const isAnswered = Boolean(state?.selectedOption);
                     const isFlagged = Boolean(state?.isFlagged);
-
                     return (
                       <button
-                        key={q.id || idx}
+                        key={q.id}
                         type="button"
                         onClick={() => {
                           setCurrentIndex(idx);
                           setIsMobilePaletteOpen(false);
                         }}
-                        className={`h-11 rounded-xl text-xs font-mono font-bold transition-all active:scale-95 flex items-center justify-center relative ${
+                        className={`h-11 rounded-lg border-2 font-mono text-xs font-black ${
                           isCurrent
-                            ? 'bg-[var(--accent)] text-white ring-2 ring-[var(--accent)]/35'
+                            ? 'bg-[var(--accent)] border-[#0D120F] text-[#0D120F]'
                             : isFlagged
-                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/40'
+                            ? 'bg-[var(--warm)] border-[#0D120F] text-[#0D120F]'
                             : isAnswered
-                            ? 'bg-[var(--accent)] text-[#0D120F] border-2 border-[#0D120F] font-black font-semibold border border-transparent dark:border-white/10'
-                            : 'bg-[var(--panel-subtle)] text-[var(--text-muted)] hover:bg-[var(--accent-soft)] border-2 border-[var(--ink-border)]'
+                            ? 'bg-[#0D120F] border-[#0D120F] text-[var(--accent)]'
+                            : 'bg-[var(--panel-subtle)] border-[var(--ink-border)] text-[var(--text-muted)]'
                         }`}
                       >
                         {idx + 1}
@@ -1111,158 +1310,137 @@ function ArenaContent() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setIsMobilePaletteOpen(false)}
-                className="w-full py-3 rounded-2xl bg-[var(--accent)] text-[#0D120F] border-2 border-[#0D120F] font-black font-bold text-xs"
-              >
-                Return to Question
-              </button>
+              <BrutalButton variant="split" fullWidth onClick={() => setIsMobilePaletteOpen(false)}>
+                Return to Exam
+              </BrutalButton>
             </motion.div>
           </div>
         )}
       </AnimatePresence>
 
-      {/* ── Strict Non-Reversible Section 1 -> Section 2 Progression Modal ── */}
+      {/* Non-Reversible Section Lock Modal */}
       <AnimatePresence>
         {isConfirmNextSectionModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 ">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              initial={{ opacity: 0, scale: 0.94, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full max-w-md bg-[var(--card-bg)] border-2 border-[var(--ink-border)] rounded-2xl p-6 shadow-2xl space-y-5 text-[var(--text-primary)]"
+              transition={BOUNCY_SPRING}
+              className="w-full max-w-md bg-[var(--card-bg)] border-2 border-[#0D120F] rounded-2xl p-6 shadow-[8px_8px_0px_#0D120F] space-y-5"
             >
               <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--ink-border)]">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xs border border-amber-500/20">
-                    <Lock className="w-4 h-4 text-amber-500" />
+                  <div className="w-9 h-9 rounded-lg bg-[var(--warm)] border-2 border-[#0D120F] text-[#0D120F] flex items-center justify-center">
+                    <Lock className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-base text-[var(--text-primary)] dark:text-zinc-100">
-                      Complete Section 1 (Quantitative)?
+                    <h3 className="font-black uppercase text-base">
+                      Lock Section {activeSection}?
                     </h3>
-                    <p className="text-xs text-zinc-400 dark:text-[var(--text-muted)]">
-                      Qiyas Non-Reversible Section Policy
+                    <p className="font-mono text-[10px] font-bold uppercase text-[var(--text-muted)]">
+                      Proceed to Section {activeSection + 1} of {totalSections}
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsConfirmNextSectionModalOpen(false)}
-                  className="p-1 rounded-lg text-zinc-400 hover:text-[var(--text-primary)] dark:hover:text-white"
+                  className="w-8 h-8 rounded-lg border-2 border-[var(--ink-border)] flex items-center justify-center cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="space-y-3 text-xs text-[var(--text-muted)] dark:text-zinc-300 leading-relaxed">
-                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 space-y-1">
-                  <div className="font-bold flex items-center gap-1.5">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                    <span>Permanent Section Lock Warning</span>
-                  </div>
-                  <p className="text-[11px] leading-relaxed">
-                    Once you proceed to Section 2 (Verbal), Section 1 will be permanently submitted and locked. You CANNOT return to Section 1 or modify any Quantitative answers.
-                  </p>
+              <div className="space-y-3 text-xs">
+                <div className="p-3.5 rounded-xl bg-[var(--warm)] border-2 border-[#0D120F] text-[#0D120F] font-bold flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    Once you move to Section {activeSection + 1}, Section {activeSection} will be permanently locked. You cannot go back.
+                  </span>
                 </div>
-
-                <div className="p-3.5 rounded-2xl bg-[var(--panel-subtle)] border-2 border-[var(--ink-border)] flex items-center justify-between font-mono font-bold text-[var(--text-primary)]">
-                  <span>Answered: {sectionStats.answered} / {QUANT_SECTION_COUNT} Qs</span>
-                  <span>Time Left: {formatTime(sectionTimers[1] ?? SECTION_DURATION_SECONDS)}</span>
+                <div className="p-3 rounded-xl bg-[var(--panel-subtle)] border-2 border-[var(--ink-border)] flex items-center justify-between font-mono font-black">
+                  <span>Answered: {sectionStats.answered}/{sectionQuestions.length}</span>
+                  <span>Left: {formatTime(sectionTimers[activeSection] ?? 0)}</span>
                 </div>
-
-                {sectionStats.remaining > 0 && (
-                  <p className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold">
-                    Notice: You still have {sectionStats.remaining} unanswered {sectionStats.remaining === 1 ? 'question' : 'questions'} in Section 1.
-                  </p>
-                )}
               </div>
 
-              <div className="flex gap-3 pt-2">
+              <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={() => setIsConfirmNextSectionModalOpen(false)}
-                  className="flex-1 py-3 rounded-2xl border-2 border-[var(--ink-border)] hover:bg-[var(--panel-subtle)] text-[var(--text-primary)] text-xs font-bold transition-all"
+                  className="flex-1 py-2.5 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--card-bg)] text-xs font-black uppercase cursor-pointer"
                 >
-                  Review Section 1
+                  Review S{activeSection}
                 </button>
-                <button
-                  type="button"
-                  onClick={handleProceedToSectionTwo}
-                  className="flex-1 py-3 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-black transition-all shadow-md active:scale-[0.98]"
-                >
-                  Confirm & Start Section 2
-                </button>
+                <BrutalButton variant="split" onClick={handleAdvanceSection} className="flex-1">
+                  Start S{activeSection + 1}
+                </BrutalButton>
               </div>
             </motion.div>
           </div>
         )}
       </AnimatePresence>
 
-      {/* Finish Exam Confirmation Modal */}
+      {/* Final Submit Modal */}
       <AnimatePresence>
         {isEndModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 ">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              initial={{ opacity: 0, scale: 0.94, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full max-w-md bg-[var(--card-bg)] border-2 border-[var(--ink-border)] rounded-2xl p-6 shadow-2xl space-y-5 text-[var(--text-primary)]"
+              transition={BOUNCY_SPRING}
+              className="w-full max-w-md bg-[var(--card-bg)] border-2 border-[#0D120F] rounded-2xl p-6 shadow-[8px_8px_0px_#0D120F] space-y-5"
             >
               <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--ink-border)]">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-zinc-900 dark:bg-[var(--card-bg)] text-white dark:text-[var(--text-primary)] flex items-center justify-center font-bold text-xs">
-                    <Target className="w-5 h-5 text-white dark:text-[var(--text-primary)]" />
+                  <div className="w-9 h-9 rounded-lg bg-[var(--accent)] border-2 border-[#0D120F] text-[#0D120F] flex items-center justify-center">
+                    <Target className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-base text-[var(--text-primary)] dark:text-zinc-100">Submit Exam for Grading?</h3>
-                    <p className="text-xs text-zinc-400 dark:text-[var(--text-muted)]">Final Confirmation</p>
+                    <h3 className="font-black uppercase text-base">Submit Exam Now?</h3>
+                    <p className="font-mono text-[10px] font-bold uppercase text-[var(--text-muted)]">
+                      Get Your Projected Score &amp; Review
+                    </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsEndModalOpen(false)}
-                  className="p-1 rounded-lg text-zinc-400 hover:text-[var(--text-primary)] dark:hover:text-white"
+                  className="w-8 h-8 rounded-lg border-2 border-[var(--ink-border)] flex items-center justify-center cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="space-y-3 text-xs text-[var(--text-muted)] dark:text-zinc-300 leading-relaxed">
-                <div className="p-3.5 rounded-2xl bg-[var(--panel-subtle)] border-2 border-[var(--ink-border)] flex items-center justify-between font-mono font-bold text-[var(--text-primary)]">
-                  <span>Answered: {Object.values(examState).filter((s) => s.selectedOption).length} / 24 Qs</span>
-                  <span>Time Used: {formatTime(TOTAL_EXAM_DURATION_SECONDS - totalTimeSeconds)}</span>
+              <div className="space-y-3 text-xs">
+                <div className="p-3.5 rounded-xl bg-[var(--panel-subtle)] border-2 border-[var(--ink-border)] flex items-center justify-between font-mono font-black">
+                  <span>Answered: {totalAnsweredCount}/{totalExamQuestions}</span>
+                  <span>Time Used: {formatTime(totalExamDuration - totalTimeSeconds)}</span>
                 </div>
-                <p>
-                  Are you sure you want to finish this mock exam simulation? Once submitted, your score and full analytical breakdown across 11 Quant and 13 Verbal questions will be computed.
+                <p className="text-[var(--text-muted)] font-medium leading-relaxed">
+                  You&apos;ll immediately see your <strong className="text-[var(--text-primary)]">Projected GAT Score</strong>, section-by-section scores, detected weaknesses, and full question-by-question review.
                 </p>
               </div>
 
-              <div className="flex gap-3 pt-2">
+              <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={() => setIsEndModalOpen(false)}
-                  className="flex-1 py-3 rounded-2xl border-2 border-[var(--ink-border)] hover:bg-[var(--panel-subtle)] text-[var(--text-primary)] text-xs font-bold transition-all"
+                  className="flex-1 py-2.5 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--card-bg)] text-xs font-black uppercase cursor-pointer"
                 >
                   Keep Solving
                 </button>
-                <button
-                  type="button"
-                  onClick={handleSubmitExam}
-                  className="flex-1 py-3 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-black transition-all shadow-md active:scale-[0.98]"
-                >
-                  Submit & View Analytics
-                </button>
+                <BrutalButton variant="stacked" onClick={handleSubmitExam} className="flex-1">
+                  Submit &amp; Score
+                </BrutalButton>
               </div>
             </motion.div>
           </div>
         )}
       </AnimatePresence>
 
-      {/* Report Question Modal */}
       <ReportQuestionModal
         isOpen={isReportModalOpen}
         onClose={() => setIsReportModalOpen(false)}
@@ -1274,7 +1452,13 @@ function ArenaContent() {
 
 export default function ArenaPage() {
   return (
-    <Suspense fallback={<div className="p-12 text-center text-xs text-[var(--text-muted)] font-bold">Loading Mock Exam Simulator...</div>}>
+    <Suspense
+      fallback={
+        <div className="p-12 text-center font-mono text-xs text-[var(--text-muted)] font-bold">
+          Loading Mock Exam Arena...
+        </div>
+      }
+    >
       <ArenaContent />
     </Suspense>
   );

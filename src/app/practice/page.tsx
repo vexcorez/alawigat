@@ -20,8 +20,11 @@ import {
   Bookmark,
   Check,
   X,
+  AlertTriangle,
+  BookOpen,
 } from 'lucide-react';
 import AppShell from '@/components/layout/AppShell';
+import { TurtleMascot } from '@/components/ui/OwlLogo';
 import { useQuestionStore } from '@/context/QuestionStore';
 import type { GATQuestion, OptionId, QuestionExamState } from '@/types/gat';
 import QuestionView from '@/components/exam/QuestionView';
@@ -54,6 +57,7 @@ function PracticeContent() {
 
   const {
     questions,
+    attempts,
     getMistakes,
     answeredCount,
     correctCount,
@@ -62,6 +66,41 @@ function PracticeContent() {
     resetPracticeScore,
     pinnedQuestionIds,
   } = useQuestionStore();
+
+  // Compute real detected weaknesses & common mistakes from user's recorded attempts
+  const { detectedWeaknesses, weaknessByTopic } = useMemo(() => {
+    const qMap = new Map<string, GATQuestion>();
+    for (const q of questions) qMap.set(q.id, q);
+
+    const agg = new Map<
+      string,
+      { topic: string; correct: number; total: number; misses: number }
+    >();
+
+    for (const att of Object.values(attempts || {})) {
+      const q = qMap.get(att.questionId);
+      if (!q) continue;
+      const key = (q.topic || q.category || 'general').toLowerCase();
+      const entry = agg.get(key) || { topic: key, correct: 0, total: 0, misses: 0 };
+      entry.total += 1;
+      if (att.isCorrect) entry.correct += 1;
+      else entry.misses += 1;
+      agg.set(key, entry);
+    }
+
+    const list = Array.from(agg.values())
+      .map((item) => ({
+        ...item,
+        accuracyPct: Math.round((item.correct / Math.max(item.total, 1)) * 100),
+      }))
+      .filter((item) => item.misses >= 2 || (item.total >= 2 && item.accuracyPct < 70))
+      .sort((a, b) => a.accuracyPct - b.accuracyPct || b.misses - a.misses);
+
+    const byTopic = new Map<string, (typeof list)[number]>();
+    for (const item of list) byTopic.set(item.topic, item);
+
+    return { detectedWeaknesses: list.slice(0, 4), weaknessByTopic: byTopic };
+  }, [questions, attempts]);
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'quantitative' | 'verbal' | 'pinned'>('all');
   const [selectedDifficulty, setSelectedDifficulty] = useState<'all' | 'foundation' | 'target' | 'advanced'>('all');
@@ -618,6 +657,52 @@ function PracticeContent() {
       </div>
 
       {/* Main Layout */}
+      {detectedWeaknesses.length > 0 && !isWeaknessMode && !isVaultMode && (
+        <div className="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4">
+          <div className="nb-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-[var(--warm-soft)]/50">
+            <div className="flex items-start gap-3 min-w-0">
+              <TurtleMascot variant="tutor" className="w-11 h-11 shrink-0" animateHover={false} />
+              <div className="space-y-2 min-w-0">
+                <div className="font-mono text-[11px] font-black uppercase tracking-wider text-[var(--text-primary)] flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                  <span>Weakness Alert: Common spots to fix next</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {detectedWeaknesses.map((w) => (
+                    <Link
+                      key={w.topic}
+                      href={`/practice?topic=${encodeURIComponent(w.topic)}`}
+                      className="px-2.5 py-1 rounded-lg border-2 border-[#0D120F] bg-[var(--card-bg)] hover:bg-[var(--warm)] text-[10px] font-mono font-black uppercase transition-colors"
+                    >
+                      {w.topic.replace(/_/g, ' ')} &middot; {w.accuracyPct}% ({w.misses} missed)
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Link
+                href={`/foundation?topic=${encodeURIComponent(detectedWeaknesses[0].topic)}`}
+                className="px-3.5 py-2 rounded-xl border-2 border-[#0D120F] bg-[var(--card-bg)] hover:bg-[var(--panel-subtle)] font-mono text-[11px] font-black uppercase inline-flex items-center gap-1.5"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Study Lesson</span>
+              </Link>
+              <Link
+                href={`/practice?mode=weakness&topics=${encodeURIComponent(
+                  detectedWeaknesses.map((w) => w.topic).join(',')
+                )}&count=12`}
+                className="px-4 py-2 rounded-xl border-2 border-[#0D120F] bg-[var(--accent)] shadow-[3px_3px_0px_#0D120F] text-[#0D120F] font-mono text-[11px] font-black uppercase inline-flex items-center gap-1.5"
+              >
+                <Zap className="w-3.5 h-3.5 fill-current" />
+                <span>Drill My Weaknesses</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
       <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 lg:p-8 flex flex-col lg:flex-row gap-6 items-start">
         <div className="flex-1 w-full min-w-0 space-y-4">
           {activeQuestion ? (
@@ -628,6 +713,46 @@ function PracticeContent() {
               transition={BOUNCY_SPRING}
               className="nb-card rounded-2xl overflow-hidden flex flex-col"
             >
+              {(() => {
+                const prevAtt = attempts?.[activeQuestion.id];
+                const topicKey = (activeQuestion.topic || activeQuestion.category || '').toLowerCase();
+                const weakTopic = weaknessByTopic.get(topicKey);
+                if (prevAtt && prevAtt.isCorrect === false) {
+                  return (
+                    <div className="px-4 sm:px-6 py-2.5 bg-rose-500 text-white border-b-2 border-[#0D120F] flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                      <span className="inline-flex items-center gap-1.5 font-mono uppercase font-black">
+                        <AlertTriangle className="w-4 h-4 shrink-0" />
+                        <span>Common Mistake // You missed this question before</span>
+                      </span>
+                      <Link
+                        href={`/foundation?topic=${encodeURIComponent(topicKey)}`}
+                        className="underline font-mono text-[11px] font-black uppercase"
+                      >
+                        Review Lesson &rarr;
+                      </Link>
+                    </div>
+                  );
+                }
+                if (weakTopic) {
+                  return (
+                    <div className="px-4 sm:px-6 py-2.5 bg-[var(--warm)] text-[#0D120F] border-b-2 border-[#0D120F] flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                      <span className="inline-flex items-center gap-1.5 font-mono uppercase font-black">
+                        <AlertTriangle className="w-4 h-4 shrink-0" />
+                        <span>
+                          Your Weakness // {topicKey.replace(/_/g, ' ')} ({weakTopic.accuracyPct}% accuracy)
+                        </span>
+                      </span>
+                      <Link
+                        href={`/foundation?topic=${encodeURIComponent(topicKey)}`}
+                        className="underline font-mono text-[11px] font-black uppercase"
+                      >
+                        Open Lesson &rarr;
+                      </Link>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
               <QuestionView
                 key={activeQuestion.id}
                 question={activeQuestion}

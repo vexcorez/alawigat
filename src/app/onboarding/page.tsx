@@ -3,14 +3,16 @@
 import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { ArrowRight, Check, ChevronLeft, Calendar } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowRight, Check, ChevronLeft, Calendar, Mail } from 'lucide-react';
 import { TurtleMascot } from '@/components/ui/OwlLogo';
+import WelcomeLetterIntro from '@/components/onboarding/WelcomeLetterIntro';
 import { BOUNCY_SPRING } from '@/components/ui/MotionPrimitives';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 export default function OnboardingPage() {
   const router = useRouter();
+  const [showWelcomeLetter, setShowWelcomeLetter] = useState(true);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [targetScore, setTargetScore] = useState<string>('95');
 
@@ -97,36 +99,57 @@ export default function OnboardingPage() {
           <TurtleMascot variant="logo" className="w-12 h-12" />
         </Link>
 
-        <div className="inline-flex items-center border-2 border-[var(--ink-border)] bg-[var(--card-bg)] rounded-xl overflow-hidden shadow-[2px_2px_0px_var(--shadow-ink)] font-mono text-[11px] font-extrabold uppercase">
-          {[1, 2, 3].map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => s <= step && setStep(s as 1 | 2 | 3)}
-              className={`px-3 sm:px-4 py-1.5 transition-colors cursor-pointer ${
-                s > 1 ? 'border-l-2 border-[var(--ink-border)]' : ''
-              } ${
-                step === s
-                  ? 'bg-[var(--accent)] text-[#0D120F]'
-                  : step > s
-                  ? 'bg-[var(--warm)] text-[#0D120F]'
-                  : 'text-[var(--text-muted)]'
-              }`}
-            >
-              Step {s}
-            </button>
-          ))}
-        </div>
+        {showWelcomeLetter ? (
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--warm)] text-[#0D120F] shadow-[2px_2px_0px_var(--shadow-ink)] font-mono text-[11px] font-black uppercase">
+            <Mail className="w-3.5 h-3.5" />
+            <span>Welcome Letter</span>
+          </div>
+        ) : (
+          <div className="inline-flex items-center border-2 border-[var(--ink-border)] bg-[var(--card-bg)] rounded-xl overflow-hidden shadow-[2px_2px_0px_var(--shadow-ink)] font-mono text-[11px] font-extrabold uppercase">
+            {[1, 2, 3].map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => s <= step && setStep(s as 1 | 2 | 3)}
+                className={`px-3 sm:px-4 py-1.5 transition-colors cursor-pointer ${
+                  s > 1 ? 'border-l-2 border-[var(--ink-border)]' : ''
+                } ${
+                  step === s
+                    ? 'bg-[var(--accent)] text-[#0D120F]'
+                    : step > s
+                    ? 'bg-[var(--warm)] text-[#0D120F]'
+                    : 'text-[var(--text-muted)]'
+                }`}
+              >
+                Step {s}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
-        <motion.div
-          key={step}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={BOUNCY_SPRING}
-          className="w-full max-w-xl nb-card-accent rounded-2xl p-6 sm:p-9 space-y-6"
-        >
+        <AnimatePresence mode="wait">
+          {showWelcomeLetter ? (
+            <motion.div
+              key="welcome-letter"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, y: -16 }}
+              transition={{ duration: 0.2 }}
+              className="w-full"
+            >
+              <WelcomeLetterIntro onContinue={() => setShowWelcomeLetter(false)} />
+            </motion.div>
+          ) : (
+            <motion.div
+              key={`step-${step}`}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={BOUNCY_SPRING}
+              className="w-full max-w-xl nb-card-accent rounded-2xl p-6 sm:p-9 space-y-6"
+            >
           <div className="text-center space-y-2.5">
             <TurtleMascot
               variant={step === 1 ? 'study' : step === 2 ? 'speed' : 'tutor'}
@@ -281,7 +304,14 @@ export default function OnboardingPage() {
                 <span>Back</span>
               </button>
             ) : (
-              <div />
+              <button
+                type="button"
+                onClick={() => setShowWelcomeLetter(true)}
+                className="font-mono text-[11px] font-bold uppercase text-[var(--text-muted)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>Re-open Alawi&apos;s letter</span>
+              </button>
             )}
 
             <button
@@ -300,7 +330,9 @@ export default function OnboardingPage() {
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
-        </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
     </div>
   );
