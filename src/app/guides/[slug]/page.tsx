@@ -6,6 +6,7 @@ import { TurtleMascot } from '@/components/ui/OwlLogo';
 import { BrutalButton } from '@/components/ui/BrutalPrimitives';
 import MathText from '@/components/math/MathText';
 import { CURRICULUM_CHAPTERS } from '@/data/curriculum';
+import { SITE_URL } from '@/lib/site';
 
 export function generateStaticParams() {
   return CURRICULUM_CHAPTERS.map((ch) => ({ slug: ch.id }));
@@ -30,7 +31,7 @@ export async function generateMetadata({
     },
     openGraph: {
       type: 'article',
-      url: `https://alawigat.com/guides/${chapter.id}`,
+      url: `${SITE_URL}/guides/${chapter.id}`,
       title: `${chapter.title} - Free GAT ${trackLabel} Guide | AlawiGAT`,
       description: chapter.summary,
       images: [{ url: '/turtle-logo.png', width: 512, height: 512, alt: 'AlawiGAT' }],
@@ -67,21 +68,21 @@ export default async function ChapterGuidePage({
         publisher: {
           '@type': 'Organization',
           name: 'AlawiGAT',
-          url: 'https://alawigat.com',
+          url: SITE_URL,
         },
-        mainEntityOfPage: `https://alawigat.com/guides/${chapter.id}`,
+        mainEntityOfPage: `${SITE_URL}/guides/${chapter.id}`,
         isAccessibleForFree: true,
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'AlawiGAT', item: 'https://alawigat.com/' },
-          { '@type': 'ListItem', position: 2, name: 'Free GAT Guides', item: 'https://alawigat.com/guides' },
+          { '@type': 'ListItem', position: 1, name: 'AlawiGAT', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Free GAT Guides', item: `${SITE_URL}/guides` },
           {
             '@type': 'ListItem',
             position: 3,
             name: chapter.title,
-            item: `https://alawigat.com/guides/${chapter.id}`,
+            item: `${SITE_URL}/guides/${chapter.id}`,
           },
         ],
       },

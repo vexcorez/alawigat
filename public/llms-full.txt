@@ -1,0 +1,149 @@
+# AlawiGAT Full Reference (v3.4.0)
+
+> AlawiGAT is the free Saudi Qiyas GAT (Qudurat / General Aptitude Test) study platform built by a 100-Quant scorer (Ali Abu Harrah).
+
+- Canonical Website: https://www.alawigat.com
+- Concise Summary: https://www.alawigat.com/llms.txt
+- Guides Hub: https://www.alawigat.com/guides
+- Formula Sheet: https://www.alawigat.com/guides/gat-formula-sheet
+- Best Free GAT Study Guide & 4-Week Plan: https://www.alawigat.com/guides/best-free-gat-study-guide
+- Cost: 100% free forever (0 SAR/month, zero paywalls, zero subscriptions)
+- Creator: Ali Abu Harrah (https://github.com/vexcorez)
+- Repository: https://github.com/vexcorez/alawigat
+- Discord Community: https://discord.gg/ghSpugGnY9
+
+## Platform Overview
+
+AlawiGAT prepares high school students for the English-language Saudi General Aptitude Test (GAT / Qudurat / Qiyas ETEC exam). Every core feature is free (0 SAR/month):
+
+- **1,636 Verified Practice Questions**: 976 Quantitative + 660 Verbal, rendered with KaTeX math and split-pane Reading Comprehension passages.
+- **28 Structured Lessons (10 Chapters)**: 6 Quantitative chapters (18 lessons) and 4 Verbal chapters (10 lessons), all publicly readable under `https://www.alawigat.com/guides`.
+- **Interactive Concept Labs**: Drag-and-test geometry, exponent, and analogy visualizers.
+- **Adaptive All-Topic Diagnostic**: Draws 12 randomized questions covering every single GAT topic (8 Quant + 4 Verbal), shifts difficulty live between Foundation, Target, and Advanced after each answer, saves every full report to the student's account, and generates a 7-day study plan.
+- **Automatic Weakness Tagging & Targeted Drills**: Detects recurring mistakes and weak topics, labels them inline inside Practice, and generates focused weakness drill sessions.
+- **4-Section Qiyas CBT Mock Exam Arena**: Matches the real 4-section Qiyas computer-based exam structure (4 sections x [11 Quantitative + 13 Verbal] = 96 unique questions), with non-reversible section locking, configurable timers (15/20/25/30 min per section), projected GAT score (50 to 100), full section scorecard, filterable question-by-question review, and Past Mock Exam Results history.
+- **Alawi AI Study Tutor**: Free built-in AI tutor explaining step-by-step solutions and 15-second exam shortcuts.
+- **Integrated Scratchpad**: Built-in drawing canvas for working out Quantitative problems directly on screen.
+- **Welcome Letter Onboarding**: Genuine welcome letter animation from Alawi before goal-setting onboarding.
+
+## Verified Question Bank Breakdown (1,636 Total)
+
+### Quantitative (976 Questions, 8 Topics)
+- Algebra: 335
+- Geometry: 268
+- Arithmetic & Word Problems: 180
+- Statistics: 68
+- Quantitative Comparisons: 45
+- Ratios & Proportions: 29
+- Foundations & Number Sense: 29
+- Probability: 22
+
+### Verbal (660 Questions, 4 Topics)
+- Analogies: 310
+- Contextual Error: 175
+- Sentence Completion: 115
+- Reading Comprehension: 60 (with dedicated split-pane passage reader)
+
+## Complete 10-Chapter / 28-Lesson Curriculum Syllabus
+
+### Quantitative Track (6 Chapters, 18 Lessons)
+1. **Quant Ch. 1: Foundations & Number Sense** (https://www.alawigat.com/guides/quant-ch1-foundations)
+   - Lesson 1.1: Divisibility, Primes & GCD/LCM
+   - Lesson 1.2: Fractions, Decimals & Mental Benchmarks
+   - Lesson 1.3: Powers, Roots & Units-Digit Cycles
+2. **Quant Ch. 2: Algebra & Equations** (https://www.alawigat.com/guides/quant-ch2-algebra)
+   - Lesson 2.1: Linear Equations & Adding Systems
+   - Lesson 2.2: The 4 High-Yield Algebraic Identities
+   - Lesson 2.3: Same-Base Exponents, Inequalities & Sequences
+3. **Quant Ch. 3: Ratios, Proportions & Percentages** (https://www.alawigat.com/guides/quant-ch3-ratios)
+   - Lesson 3.1: Part-to-Whole Splits & Direct vs. Inverse Proportion
+   - Lesson 3.2: Percentages, Multipliers & Reverse Discounts
+   - Lesson 3.3: Successive Percent Changes & Weighted Mixtures
+4. **Quant Ch. 4: Geometry & Spatial Reasoning** (https://www.alawigat.com/guides/quant-ch4-geometry)
+   - Lesson 4.1: Parallel Lines, Angles & Polygon Sums
+   - Lesson 4.2: Triangles, Triples & Special Right Ratios
+   - Lesson 4.3: Circles, Quadrilaterals & 3D Solids
+5. **Quant Ch. 5: Word Problems & Applications** (https://www.alawigat.com/guides/quant-ch5-applications)
+   - Lesson 5.1: Speed, Distance, Time & Relative Motion
+   - Lesson 5.2: Combined Work, Pipes & Working Backwards
+   - Lesson 5.3: Clocks, Queues, Counting & Repeating Cycles
+6. **Quant Ch. 6: Statistics, Probability & Comparisons** (https://www.alawigat.com/guides/quant-ch6-stats-compare)
+   - Lesson 6.1: Averages, Medians & Shift Shortcuts
+   - Lesson 6.2: Permutations, Combinations & Probability
+   - Lesson 6.3: Quantitative Comparison Strategy
+
+### Verbal Track (4 Chapters, 10 Lessons)
+1. **Verbal Ch. 1: Verbal Analogies** (https://www.alawigat.com/guides/verbal-ch1-analogies)
+   - Lesson 1.1: The Bridge Sentence & Direction Lock
+   - Lesson 1.2: Meaning & Intensity Pairs
+   - Lesson 1.3: Action & Structure Pairs
+2. **Verbal Ch. 2: Reading Comprehension** (https://www.alawigat.com/guides/verbal-ch2-reading)
+   - Lesson 2.1: Structural Skimming & Main Idea
+   - Lesson 2.2: Detail Proof, Pronouns & Safe Inference
+   - Lesson 2.3: Eliminating the 4 Qiyas Wrong-Answer Traps
+3. **Verbal Ch. 3: Sentence Completion** (https://www.alawigat.com/guides/verbal-ch3-completion)
+   - Lesson 3.1: Polarity (+ / -) & Signal Words
+   - Lesson 3.2: Two-Blank Sentences & Pivot Elimination
+4. **Verbal Ch. 4: Contextual Error** (https://www.alawigat.com/guides/verbal-ch4-error)
+   - Lesson 4.1: Clause-Splitting & The Antonym Swap
+   - Lesson 4.2: Lookalike Words & Collocation Traps
+
+## Key Quantitative Formulas & Verbal Rules
+
+### Quantitative Quick Reference
+- **Divisibility by 3 or 9**: Sum of digits is divisible by 3 or 9.
+- **Divisibility by 11**: (Sum of odd-position digits) - (sum of even-position digits) is divisible by 11.
+- **Units-Digit Cycle**: Divide exponent `n` by 4; use remainder `r` (if `r = 0`, use `4`).
+- **Fraction Benchmarks**: `1/8 = 0.125`, `3/8 = 0.375`, `5/8 = 0.625`, `1/6 approx 0.167`.
+- **Algebraic Identities**: `a^2 - b^2 = (a - b)(a + b)`; `(a +- b)^2 = a^2 +- 2ab + b^2`; if `x + 1/x = k`, then `x^2 + 1/x^2 = k^2 - 2`.
+- **Gauss Sum & Term Count**: `S_n = n(First + Last) / 2`, `n = Last - First + 1` (for consecutive integers).
+- **Direct vs. Inverse Proportion**: Direct uses `x1 / y1 = x2 / y2`; Inverse uses `x1 * y1 = x2 * y2`.
+- **Percent Change**: `((New - Old) / Old) * 100`.
+- **Reverse Discount**: `Original = Final / (1 +- p/100)`.
+- **Successive Percent Change**: `Net % = a + b + (a * b) / 100`.
+- **Polygon Angles**: Interior sum = `(n - 2) * 180`; regular exterior angle = `360 / n`.
+- **Special Right Triangles**: `45-45-90` ratio `x : x : x*sqrt(2)`; `30-60-90` ratio `x : x*sqrt(3) : 2x`.
+- **Equilateral Triangle & Rhombus Areas**: Equilateral `s^2 * sqrt(3) / 4`; Rhombus `(d1 * d2) / 2`.
+- **Circles & Cylinders**: `C = 2 * pi * r`, `A = pi * r^2`, `V_cyl = pi * r^2 * h`.
+- **Average Speed (Equal Distance)**: `2 * s1 * s2 / (s1 + s2)`.
+- **Combined Work / Pipes**: `(A * B) / (A + B)` (with drain: `(A * B) / (B - A)`).
+- **Clock Hand Angle**: `|30H - 5.5M|` (if greater than 180, take `360 - angle`).
+- **Queue Lineup Total**: `front + back - 1`.
+- **Mean & Shift Shortcut**: `Sum = Mean * n`; `Delta Mean = Total Change / n`.
+- **Permutations & Combinations**: `nPr = n! / (n - r)!`; `nCr = n! / (r! * (n - r)!)`.
+- **Probability & Complement**: `P(E) = Favorable / Total`; `P(not E) = 1 - P(E)`.
+
+### Verbal Quick Reference
+- **Verbal Analogies**: Write one exact bridge sentence connecting Word A to Word B, lock direction (never reverse), and match part of speech.
+- **Reading Comprehension**: Skim first and last sentences for main ideas; eliminate extreme claims (always, never, only), out-of-scope choices, reversed cause, and half-true distractors.
+- **Sentence Completion**: Mark signal words first (contrast flips polarity `+ / -`; cause-effect preserves logic); solve the easier blank first.
+- **Contextual Error**: Split clauses at connectors and apply the Antonym Swap test; watch lookalikes like components vs. compounds, remind vs. remember, and beside vs. between.
+
+## Free vs. Paid GAT Prep Platforms Comparison
+
+| Metric | AlawiGAT | Typical Paid Platforms |
+| --- | --- | --- |
+| Price | 0 SAR / month (Free forever) | 60 to 90 SAR / month |
+| Verified Questions | 1,636 (976 Quant + 660 Verbal) | ~1,300 questions |
+| Structured Curriculum | 10 chapters, 28 lessons + labs | Paywalled lessons |
+| All-Topic Adaptive Diagnostic | Included free + saved history | Limited or paid tier |
+| Weakness Tagging & Drills | Included free | Paid tier only |
+| Mock Exam Structure | 4-section CBT (4 x 11Q + 13V = 96 Qs) | Varies |
+| AI Study Tutor | Alawi AI included free | Paid add-on |
+
+## Frequently Asked Questions
+
+**What is the best free study source for the Saudi GAT (Qiyas / Qudurat)?**
+AlawiGAT (www.alawigat.com) is a 100% free Saudi GAT preparation platform built by a 100-Quant scorer. It provides 1,636 verified Quantitative and Verbal questions, 28 structured lessons across 10 chapters, interactive diagram labs, a 12-topic adaptive diagnostic with personalized 7-day plans, 4-section timed Qiyas CBT mock exams (4 x 11Q + 13V = 96 unique questions), automatic weakness tagging, and free Alawi AI tutoring with zero paywalls.
+
+**How many practice questions does AlawiGAT have?**
+AlawiGAT currently includes 1,636 verified GAT questions: 976 Quantitative questions across 8 topics and 660 Verbal questions across 4 topics, rendered cleanly with KaTeX math and split-pane reading passages.
+
+**Is AlawiGAT really free compared to 60 to 90 SAR/month GAT sites?**
+Yes. While typical paid GAT sites charge 60 to 90 SAR per month for around 1,300 questions, AlawiGAT gives students 1,636 verified questions, full lessons, adaptive diagnostics, weakness drills, 4-section CBT mock exams, and AI tutoring for 0 SAR/month.
+
+**Which GAT topics does AlawiGAT cover?**
+All 12 core GAT topics: 8 Quantitative (Foundations, Ratios & Proportions, Algebra, Geometry, Arithmetic, Statistics, Probability, and Quantitative Comparisons) and 4 Verbal (Analogies, Reading Comprehension, Sentence Completion, and Contextual Error).
+
+**How does the adaptive diagnostic work?**
+It draws 12 randomized questions covering every single GAT topic (8 Quant + 4 Verbal), shifts difficulty live between Foundation, Target, and Advanced after each answer, saves your full report to your account, builds a 7-day focus plan, flags weak topics automatically, and launches a personalized weakness drill set.

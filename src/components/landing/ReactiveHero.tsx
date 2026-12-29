@@ -9,7 +9,7 @@ import MathText from '@/components/math/MathText';
 import { BOUNCY_SPRING } from '@/components/ui/MotionPrimitives';
 
 const POP_IN_CONTAINER = {
-  hidden: { opacity: 0 },
+  hidden: { opacity: 1 },
   visible: {
     opacity: 1,
     transition: {
@@ -20,7 +20,7 @@ const POP_IN_CONTAINER = {
 };
 
 const POP_IN_ITEM = {
-  hidden: { opacity: 0, y: 24, scale: 0.94 },
+  hidden: { opacity: 1, y: 20, scale: 0.96 },
   visible: {
     opacity: 1,
     y: 0,
@@ -158,7 +158,7 @@ export default function ReactiveHero() {
             {HERO_STATS.map((stat, i) => (
               <motion.div
                 key={stat.label}
-                initial={{ opacity: 0, scale: 0.85, y: 16 }}
+                initial={{ opacity: 1, scale: 0.92, y: 12 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={{ ...BOUNCY_SPRING, delay: 0.25 + i * 0.06 }}
                 whileHover={{ y: -4, rotate: i % 2 === 0 ? -1 : 1 }}
@@ -180,7 +180,7 @@ export default function ReactiveHero() {
 
         {/* RIGHT COLUMN: Cursor-Reactive 3D Neo-Brutalist Stage */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.86, y: 28, rotate: 2 }}
+          initial={{ opacity: 1, scale: 0.92, y: 22, rotate: 1.5 }}
           animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.14 }}
           className="lg:col-span-5 relative flex items-center justify-center min-h-[360px] sm:min-h-[430px]"
@@ -258,7 +258,7 @@ export default function ReactiveHero() {
             {/* Floating Parallax Sticker 1 (Top-Right) */}
             <motion.div
               style={{ x: badge1X, y: badge1Y }}
-              initial={{ opacity: 0, scale: 0.7, rotate: 10 }}
+              initial={{ opacity: 1, scale: 0.82, rotate: 8 }}
               animate={{ opacity: 1, scale: 1, rotate: 4 }}
               transition={{ ...BOUNCY_SPRING, delay: 0.35 }}
               className="hidden sm:flex absolute -top-5 -right-6 px-3 py-1.5 rounded-lg bg-[var(--accent)] border-2 border-[#0D120F] shadow-[4px_4px_0px_#0D120F] text-[#0D120F] font-mono text-[10px] font-black uppercase tracking-wider items-center gap-1"
@@ -269,7 +269,7 @@ export default function ReactiveHero() {
             {/* Floating Parallax Sticker 2 (Bottom-Left) */}
             <motion.div
               style={{ x: badge2X, y: badge2Y }}
-              initial={{ opacity: 0, scale: 0.7, rotate: -10 }}
+              initial={{ opacity: 1, scale: 0.82, rotate: -8 }}
               animate={{ opacity: 1, scale: 1, rotate: -4 }}
               transition={{ ...BOUNCY_SPRING, delay: 0.44 }}
               className="hidden sm:flex absolute -bottom-5 -left-6 px-3 py-1.5 rounded-lg bg-[var(--warm)] border-2 border-[#0D120F] shadow-[4px_4px_0px_#0D120F] text-[#0D120F] font-mono text-[10px] font-black uppercase tracking-wider"
@@ -280,7 +280,7 @@ export default function ReactiveHero() {
             {/* Floating Parallax Sticker 3 (Bottom-Right) */}
             <motion.div
               style={{ x: badge3X, y: badge3Y }}
-              initial={{ opacity: 0, scale: 0.7 }}
+              initial={{ opacity: 1, scale: 0.82 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ ...BOUNCY_SPRING, delay: 0.52 }}
               className="hidden sm:flex absolute -bottom-6 -right-4 px-2.5 py-1.5 rounded-xl bg-[#0D120F] border-2 border-[var(--accent)] shadow-[4px_4px_0px_var(--accent)] text-[#F5F4EC] font-mono text-[10px] font-black uppercase tracking-wider items-center gap-1.5"

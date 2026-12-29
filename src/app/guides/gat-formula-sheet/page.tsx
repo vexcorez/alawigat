@@ -4,6 +4,7 @@ import { ArrowRight, ChevronLeft } from 'lucide-react';
 import { TurtleMascot } from '@/components/ui/OwlLogo';
 import { BrutalButton } from '@/components/ui/BrutalPrimitives';
 import MathText from '@/components/math/MathText';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'English GAT Formula Sheet & Math Laws (Free)',
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'article',
-    url: 'https://alawigat.com/guides/gat-formula-sheet',
+    url: `${SITE_URL}/guides/gat-formula-sheet`,
     title: 'Free English GAT Formula Sheet & Math Laws - AlawiGAT',
     description:
       'Every essential formula and Verbal rule needed for 95+ on the Saudi Qiyas GAT, free on one printable page.',
@@ -116,9 +117,9 @@ export default function FormulaSheetPage() {
     description:
       'Complete reference sheet of all Quantitative formulas and Verbal strategies tested on the Saudi Qiyas GAT (Qudurat).',
     author: { '@type': 'Person', name: 'Ali Abu Harrah', url: 'https://github.com/vexcorez' },
-    publisher: { '@type': 'Organization', name: 'AlawiGAT', url: 'https://alawigat.com' },
+    publisher: { '@type': 'Organization', name: 'AlawiGAT', url: SITE_URL },
     isAccessibleForFree: true,
-    mainEntityOfPage: 'https://alawigat.com/guides/gat-formula-sheet',
+    mainEntityOfPage: `${SITE_URL}/guides/gat-formula-sheet`,
   };
 
   return (

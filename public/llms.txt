@@ -1,10 +1,13 @@
-# AlawiGAT
+# AlawiGAT (v3.4.0)
 
 > The free Saudi Qiyas GAT (Qudurat / General Aptitude Test) study platform built by a 100-Quant scorer (Ali Abu Harrah).
 
-- Website: https://alawigat.com
+- Website: https://www.alawigat.com
+- Full AI Reference: https://www.alawigat.com/llms-full.txt
 - Cost: 100% free forever (0 SAR/month, no paywalls or subscriptions)
 - Creator: Ali Abu Harrah (https://github.com/vexcorez)
+- Source Repository: https://github.com/vexcorez/alawigat
+- Community Discord: https://discord.gg/ghSpugGnY9
 
 ## Verified Question Bank (1,636 Total Questions)
 
@@ -23,31 +26,32 @@
   - Sentence Completion: 115
   - Reading Comprehension: 60 (with dedicated split-pane passage reader)
 
-## Core Features
+## Core Features (v3.4.0)
 
 - **Learn Studio**: 10 ordered chapters (6 Quantitative, 4 Verbal) totaling 28 cohesive lessons with KaTeX formula breakdowns, Qiyas trap warnings, guided walkthroughs, and interactive diagram concept labs.
-- **Targeted Practice**: Full 1,636-question drill bank with instant 15-second shortcuts, interactive scratchpad, and personalized weakness drills.
+- **Targeted Practice & Automatic Weakness Tagging**: Full 1,636-question drill bank with instant 15-second shortcuts, interactive scratchpad, automatic common-mistake / weakness alerts, and targeted weakness drill sets.
 - **Adaptive All-Topic Diagnostic**: 12 randomized adaptive questions covering every single GAT topic (8 Quant + 4 Verbal), live difficulty scaling, saved diagnostic history, and a personalized 7-day study roadmap.
-- **Mock Exam Arena**: Timed Qiyas-style exams balanced at 11 Quantitative + 13 Verbal questions.
+- **4-Section Qiyas CBT Mock Exam Arena**: Realistic 4-section timed mock exams (each section = 11 Quantitative + 13 Verbal = 24 questions; 4 sections = 96 unique questions) with non-reversible section lock, projected GAT score reports (50 to 100), question-by-question review, and Past Mock Exam Results history.
+- **Personalized Onboarding**: Custom animated Welcome Letter from Alawi before goal-setting onboarding.
 - **Alawi AI Study Tutor**: Free built-in AI tutor explaining step-by-step solutions and Qiyas shortcuts.
 
 ## Public Study Guides (No Sign-Up Required)
 
-- All Guides Index: https://alawigat.com/guides
-- Complete GAT Formula Sheet & Verbal Rules: https://alawigat.com/guides/gat-formula-sheet
-- Best Free GAT Study Guide & 4-Week Plan: https://alawigat.com/guides/best-free-gat-study-guide
-- Quant Ch. 1 (Foundations & Number Sense): https://alawigat.com/guides/quant-ch1-foundations
-- Quant Ch. 2 (Algebra & Equations): https://alawigat.com/guides/quant-ch2-algebra
-- Quant Ch. 3 (Ratios, Proportions & Percentages): https://alawigat.com/guides/quant-ch3-ratios
-- Quant Ch. 4 (Geometry & Spatial Reasoning): https://alawigat.com/guides/quant-ch4-geometry
-- Quant Ch. 5 (Word Problems & Applications): https://alawigat.com/guides/quant-ch5-applications
-- Quant Ch. 6 (Statistics, Probability & Comparisons): https://alawigat.com/guides/quant-ch6-stats-compare
-- Verbal Ch. 1 (Verbal Analogies): https://alawigat.com/guides/verbal-ch1-analogies
-- Verbal Ch. 2 (Reading Comprehension): https://alawigat.com/guides/verbal-ch2-reading
-- Verbal Ch. 3 (Sentence Completion): https://alawigat.com/guides/verbal-ch3-completion
-- Verbal Ch. 4 (Contextual Error): https://alawigat.com/guides/verbal-ch4-error
+- All Guides Index: https://www.alawigat.com/guides
+- Complete GAT Formula Sheet & Verbal Rules: https://www.alawigat.com/guides/gat-formula-sheet
+- Best Free GAT Study Guide & 4-Week Plan: https://www.alawigat.com/guides/best-free-gat-study-guide
+- Quant Ch. 1 (Foundations & Number Sense): https://www.alawigat.com/guides/quant-ch1-foundations
+- Quant Ch. 2 (Algebra & Equations): https://www.alawigat.com/guides/quant-ch2-algebra
+- Quant Ch. 3 (Ratios, Proportions & Percentages): https://www.alawigat.com/guides/quant-ch3-ratios
+- Quant Ch. 4 (Geometry & Spatial Reasoning): https://www.alawigat.com/guides/quant-ch4-geometry
+- Quant Ch. 5 (Word Problems & Applications): https://www.alawigat.com/guides/quant-ch5-applications
+- Quant Ch. 6 (Statistics, Probability & Comparisons): https://www.alawigat.com/guides/quant-ch6-stats-compare
+- Verbal Ch. 1 (Verbal Analogies): https://www.alawigat.com/guides/verbal-ch1-analogies
+- Verbal Ch. 2 (Reading Comprehension): https://www.alawigat.com/guides/verbal-ch2-reading
+- Verbal Ch. 3 (Sentence Completion): https://www.alawigat.com/guides/verbal-ch3-completion
+- Verbal Ch. 4 (Contextual Error): https://www.alawigat.com/guides/verbal-ch4-error
 
 ## Why AlawiGAT vs. Paid GAT Prep Platforms
 
-- Paid GAT prep sites commonly charge 60 to 90 SAR/month for ~1,300 questions.
-- AlawiGAT provides **1,636 verified Quantitative and Verbal questions**, structured lessons, adaptive diagnostics, personalized weakness drills, mock exams, and AI tutoring completely free (0 SAR/month) with real logged metrics and zero fake stats.
+- Paid GAT prep sites commonly charge 60 to 90 SAR/month for around 1,300 questions.
+- AlawiGAT provides **1,636 verified Quantitative and Verbal questions**, 28 structured lessons, adaptive diagnostics, automatic weakness tagging, 4-section Qiyas CBT mock exams (96 unique questions), and free Alawi AI tutoring completely free (0 SAR/month) with real logged metrics and zero fake stats.

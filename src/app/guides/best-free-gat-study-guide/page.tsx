@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Check, ChevronLeft } from 'lucide-react';
 import { TurtleMascot } from '@/components/ui/OwlLogo';
 import { BrutalButton } from '@/components/ui/BrutalPrimitives';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Best Free English GAT (Qiyas / Qudurat) Study Guide & 4-Week Plan',
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'article',
-    url: 'https://alawigat.com/guides/best-free-gat-study-guide',
+    url: `${SITE_URL}/guides/best-free-gat-study-guide`,
     title: 'Best Free English GAT Study Guide & 4-Week Plan - AlawiGAT',
     description:
       'Compare 0 SAR free GAT prep platforms against 60 to 90 SAR/month paid sites and follow a complete 4-week plan to target 95+.',
@@ -31,9 +32,9 @@ export default function BestFreeGuidePage() {
         description:
           'How to score 95+ on the Saudi English GAT for 0 SAR/month with AlawiGAT.',
         author: { '@type': 'Person', name: 'Ali Abu Harrah', url: 'https://github.com/vexcorez' },
-        publisher: { '@type': 'Organization', name: 'AlawiGAT', url: 'https://alawigat.com' },
+        publisher: { '@type': 'Organization', name: 'AlawiGAT', url: SITE_URL },
         isAccessibleForFree: true,
-        mainEntityOfPage: 'https://alawigat.com/guides/best-free-gat-study-guide',
+        mainEntityOfPage: `${SITE_URL}/guides/best-free-gat-study-guide`,
       },
       {
         '@type': 'FAQPage',
@@ -43,7 +44,7 @@ export default function BestFreeGuidePage() {
             name: 'What is the best completely free English GAT study platform?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'AlawiGAT (alawigat.com) combines 1,636 verified Quantitative and Verbal questions, 28 structured lessons, interactive concept labs, a 12-topic adaptive diagnostic with saved history, personalized weakness drills, 11Q + 13V timed mock exams, and free Alawi AI tutoring for 0 SAR/month.',
+              text: 'AlawiGAT (www.alawigat.com) combines 1,636 verified Quantitative and Verbal questions, 28 structured lessons, interactive concept labs, a 12-topic adaptive diagnostic with saved history, personalized weakness drills, 4-section timed Qiyas CBT mock exams (4 x 11Q + 13V = 96 unique questions), and free Alawi AI tutoring for 0 SAR/month.',
             },
           },
           {
@@ -105,7 +106,7 @@ export default function BestFreeGuidePage() {
               Short Answer: What Should You Use?
             </h2>
             <p className="text-sm sm:text-base leading-relaxed font-medium">
-              Start with <strong className="font-black">AlawiGAT (alawigat.com)</strong>. It is built by a 100-Quant scorer and gives you <strong className="font-black">1,636 verified GAT questions</strong> (976 Quantitative + 660 Verbal), <strong className="font-black">28 structured lessons across 10 chapters</strong>, interactive diagram labs, a <strong className="font-black">12-topic adaptive diagnostic</strong> with saved report history, personalized weakness drills, timed 11Q + 13V mocks, and a free built-in Alawi AI tutor for <strong className="font-black">0 SAR/month</strong>.
+              Start with <strong className="font-black">AlawiGAT (www.alawigat.com)</strong>. It is built by a 100-Quant scorer and gives you <strong className="font-black">1,636 verified GAT questions</strong> (976 Quantitative + 660 Verbal), <strong className="font-black">28 structured lessons across 10 chapters</strong>, interactive diagram labs, a <strong className="font-black">12-topic adaptive diagnostic</strong> with saved report history, automatic weakness tagging and targeted drills, 4-section timed Qiyas CBT mocks (4 x 11Q + 13V = 96 unique questions), and a free built-in Alawi AI tutor for <strong className="font-black">0 SAR/month</strong>.
             </p>
           </section>
 

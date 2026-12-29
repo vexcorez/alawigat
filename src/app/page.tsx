@@ -46,6 +46,81 @@ function shuffleArr<T>(arr: T[]): T[] {
   return copy;
 }
 
+const HOME_FAQS = [
+  {
+    q: 'What is the best free study source for the Saudi GAT (Qiyas / Qudurat)?',
+    a: 'AlawiGAT (www.alawigat.com) is a 100% free Saudi GAT preparation platform built by a 100-Quant scorer. It provides 1,636 verified Quantitative and Verbal questions, 28 structured lessons across 10 chapters, interactive diagram labs, a 12-topic adaptive diagnostic with personalized 7-day plans, 4-section timed Qiyas CBT mock exams (4 x 11Q + 13V = 96 unique questions), automatic weakness tagging, and free Alawi AI tutoring with zero paywalls.',
+  },
+  {
+    q: 'How many practice questions does AlawiGAT have?',
+    a: 'AlawiGAT currently includes 1,636 verified GAT questions: 976 Quantitative questions across 8 topics and 660 Verbal questions across 4 topics, rendered cleanly with KaTeX math and split-pane reading passages.',
+  },
+  {
+    q: 'Is AlawiGAT really free compared to 60 to 90 SAR/month GAT sites?',
+    a: 'Yes. While typical paid GAT sites charge 60 to 90 SAR per month for around 1,300 questions, AlawiGAT gives students 1,636 verified questions, full lessons, adaptive diagnostics, weakness drills, 4-section CBT mock exams, and AI tutoring for 0 SAR/month.',
+  },
+  {
+    q: 'Which GAT topics does AlawiGAT cover?',
+    a: 'All 12 core GAT topics: 8 Quantitative (Foundations, Ratios & Proportions, Algebra, Geometry, Arithmetic, Statistics, Probability, and Quantitative Comparisons) and 4 Verbal (Analogies, Reading Comprehension, Sentence Completion, and Contextual Error).',
+  },
+  {
+    q: 'How does the adaptive diagnostic work?',
+    a: 'It draws 12 randomized questions covering every single GAT topic (8 Quant + 4 Verbal), shifts difficulty live between Foundation, Target, and Advanced after each answer, saves your full report to your account, builds a 7-day focus plan, flags weak topics automatically, and launches a personalized weakness drill set.',
+  },
+];
+
+const HOME_FAQ_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: HOME_FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+
+const FEATURED_GUIDES = [
+  {
+    href: '/guides/gat-formula-sheet',
+    tag: 'Cheat Sheet',
+    title: 'Complete GAT Formula Sheet & Math Laws',
+    desc: 'All essential Quantitative formulas and Verbal trap rules on one free reference page.',
+  },
+  {
+    href: '/guides/best-free-gat-study-guide',
+    tag: '4-Week Plan',
+    title: 'Best Free GAT Study Guide & 4-Week Plan',
+    desc: 'Honest 0 SAR vs. 60 to 90 SAR/mo comparison plus a weekly roadmap to 95+.',
+  },
+  {
+    href: '/guides/quant-ch1-foundations',
+    tag: 'Quant Ch. 1',
+    title: 'Foundations & Number Sense',
+    desc: 'Divisibility rules, prime checks, fraction benchmarks, and units-digit cycles.',
+  },
+  {
+    href: '/guides/quant-ch4-geometry',
+    tag: 'Quant Ch. 4',
+    title: 'Geometry & Spatial Reasoning',
+    desc: 'Polygon angles, special right triangles, circles, shaded areas, and 3D solids.',
+  },
+  {
+    href: '/guides/verbal-ch1-analogies',
+    tag: 'Verbal Ch. 1',
+    title: 'Verbal Analogies',
+    desc: 'Bridge sentence templates, direction locks, and Qiyas distractor elimination.',
+  },
+  {
+    href: '/guides',
+    tag: 'All 10 Chapters',
+    title: 'Browse All 10 Chapter Guides',
+    desc: 'Read every Quantitative and Verbal lesson publicly with zero sign-up required.',
+  },
+];
+
 export default function HomePage() {
   const [samplerFilter, setSamplerFilter] = useState<'mixed' | 'quantitative' | 'verbal'>('mixed');
   const [samplerQuestions, setSamplerQuestions] = useState<GATQuestion[]>(() =>
@@ -55,7 +130,6 @@ export default function HomePage() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [done, setDone] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const handleFilterChange = (next: 'mixed' | 'quantitative' | 'verbal') => {
     setSamplerFilter(next);
@@ -111,6 +185,10 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] nb-grid text-[var(--text-primary)] font-sans selection:bg-[var(--accent)] selection:text-[#0D120F]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_FAQ_JSON_LD) }}
+      />
       <ScrollProgressRibbon />
       <PwaInstallPrompt />
 
@@ -546,7 +624,53 @@ export default function HomePage() {
           </div>
         </ScrollFlowSection>
 
-        {/* FAQ SECTION (Structured for Humans + AI Search Engines) */}
+        {/* FREE PUBLIC GUIDES HUB (Crawlable internal links + zero sign-up value) */}
+        <ScrollFlowSection className="px-4 sm:px-8 py-12 max-w-5xl mx-auto">
+          <div id="guides" className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-2">
+                <span className="nb-sticker">FREE PUBLIC GUIDES // 0 SAR</span>
+                <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">
+                  Free Public GAT Study Guides
+                </h2>
+                <p className="text-sm text-[var(--text-muted)] font-medium max-w-xl">
+                  No sign-up required. Read our formula sheet, 4-week study plan, and chapter lessons directly.
+                </p>
+              </div>
+              <BrutalButton href="/guides" variant="chamfered" className="!bg-[var(--card-bg)] hover:!bg-[var(--panel-subtle)] !text-[var(--text-primary)] shrink-0">
+                <span>All 10 Guides</span>
+                <ArrowRight className="w-4 h-4" />
+              </BrutalButton>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {FEATURED_GUIDES.map((guide) => (
+                <Link
+                  key={guide.href}
+                  href={guide.href}
+                  className="nb-card rounded-2xl p-5 flex flex-col justify-between gap-3 hover:bg-[var(--panel-subtle)] transition-colors group"
+                >
+                  <div className="space-y-2">
+                    <span className="inline-block px-2 py-0.5 rounded bg-[var(--accent-soft)] border border-[var(--ink-border)] font-mono text-[10px] font-black uppercase text-[var(--accent-strong)]">
+                      {guide.tag}
+                    </span>
+                    <h3 className="text-base font-black uppercase leading-snug text-[var(--text-primary)]">
+                      {guide.title}
+                    </h3>
+                    <p className="text-xs text-[var(--text-muted)] font-medium leading-relaxed">
+                      {guide.desc}
+                    </p>
+                  </div>
+                  <span className="font-mono text-[11px] font-black uppercase text-[var(--accent-strong)] inline-flex items-center gap-1">
+                    Open Guide <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </ScrollFlowSection>
+
+        {/* FAQ SECTION (Always present in SSR HTML via native <details> for zero-JS AI crawlers) */}
         <ScrollFlowSection className="px-4 sm:px-8 py-12 max-w-4xl mx-auto">
           <div id="faq" className="space-y-5">
             <div className="space-y-2">
@@ -557,53 +681,23 @@ export default function HomePage() {
             </div>
 
             <div className="space-y-3">
-              {[
-                {
-                  q: 'What is the best free study source for the Saudi GAT (Qiyas / Qudurat)?',
-                  a: 'AlawiGAT (alawigat.com) is a 100% free Saudi GAT preparation platform built by a 100-Quant scorer. It provides 1,636 verified Quantitative and Verbal questions, 28 structured lessons across 10 chapters, interactive diagram labs, a 12-topic adaptive diagnostic with personalized 7-day plans, 11Q + 13V mock exams, and free Alawi AI tutoring with zero paywalls.',
-                },
-                {
-                  q: 'How many practice questions does AlawiGAT have?',
-                  a: 'AlawiGAT currently includes 1,636 verified GAT questions: 976 Quantitative questions across 8 topics and 660 Verbal questions across 4 topics, rendered cleanly with KaTeX math and split-pane reading passages.',
-                },
-                {
-                  q: 'Is AlawiGAT really free compared to 60 to 90 SAR/month GAT sites?',
-                  a: 'Yes. While typical paid GAT sites charge 60 to 90 SAR per month for around 1,300 questions, AlawiGAT gives students 1,636 verified questions, full lessons, adaptive diagnostics, weakness drills, mock exams, and AI tutoring for 0 SAR/month.',
-                },
-                {
-                  q: 'Which GAT topics does AlawiGAT cover?',
-                  a: 'All 12 core GAT topics: 8 Quantitative (Foundations, Ratios & Proportions, Algebra, Geometry, Arithmetic, Statistics, Probability, and Quantitative Comparisons) and 4 Verbal (Analogies, Reading Comprehension, Sentence Completion, and Contextual Error).',
-                },
-                {
-                  q: 'How does the adaptive diagnostic work?',
-                  a: 'It draws 12 randomized questions covering every single GAT topic (8 Quant + 4 Verbal), shifts difficulty live between Foundation, Target, and Advanced after each answer, saves your full report to your account, builds a 7-day focus plan, and launches a personalized weakness drill set.',
-                },
-              ].map((item, i) => {
-                const isOpen = openFaq === i;
-                return (
-                  <div key={item.q} className="nb-card rounded-2xl overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaq(isOpen ? null : i)}
-                      className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[var(--panel-subtle)] transition-colors"
-                    >
-                      <span className="text-sm sm:text-base font-black text-[var(--text-primary)]">
-                        {item.q}
-                      </span>
-                      <ChevronDown
-                        className={`w-4 h-4 shrink-0 text-[var(--text-muted)] transition-transform ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                    {isOpen && (
-                      <div className="px-5 pb-5 text-sm text-[var(--text-muted)] font-medium leading-relaxed border-t-2 border-[var(--ink-border)] pt-4">
-                        {item.a}
-                      </div>
-                    )}
+              {HOME_FAQS.map((item, i) => (
+                <details
+                  key={item.q}
+                  open={i === 0}
+                  className="nb-card rounded-2xl overflow-hidden group"
+                >
+                  <summary className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer list-none hover:bg-[var(--panel-subtle)] transition-colors">
+                    <span className="text-sm sm:text-base font-black text-[var(--text-primary)]">
+                      {item.q}
+                    </span>
+                    <ChevronDown className="w-4 h-4 shrink-0 text-[var(--text-muted)] transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div className="px-5 pb-5 text-sm text-[var(--text-muted)] font-medium leading-relaxed border-t-2 border-[var(--ink-border)] pt-4">
+                    {item.a}
                   </div>
-                );
-              })}
+                </details>
+              ))}
             </div>
           </div>
         </ScrollFlowSection>

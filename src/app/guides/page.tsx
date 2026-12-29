@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Calculator, FileText, Sparkles, Type } from 'luci
 import { TurtleMascot } from '@/components/ui/OwlLogo';
 import { BrutalButton } from '@/components/ui/BrutalPrimitives';
 import { QUANT_CHAPTERS, VERBAL_CHAPTERS } from '@/data/curriculum';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Free English GAT Study Guides & Formula Sheets',
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    url: 'https://alawigat.com/guides',
+    url: `${SITE_URL}/guides`,
     title: 'Free English GAT Study Guides & Formula Sheets - AlawiGAT',
     description:
       'Complete free GAT (Qiyas / Qudurat) study guides, math formulas, verbal rules, and 15-second shortcuts written by a 100-Quant scorer.',

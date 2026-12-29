@@ -5,6 +5,7 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import { QuestionStoreProvider } from '@/context/QuestionStore';
 import { LessonStoreProvider } from '@/context/LessonStore';
 import ActivityTracker from '@/components/analytics/ActivityTracker';
+import { SITE_URL } from '@/lib/site';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -26,7 +27,7 @@ const dancingScript = Dancing_Script({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://alawigat.com'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'AlawiGAT - Free Saudi GAT (Qiyas / Qudurat) Prep | 1,636 Verified Questions',
     template: '%s - AlawiGAT',
@@ -51,7 +52,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    url: 'https://alawigat.com',
+    url: SITE_URL,
     siteName: 'AlawiGAT',
     title: 'AlawiGAT - Free Saudi GAT Prep | 1,636 Verified Questions',
     description:
@@ -95,14 +96,36 @@ const STRUCTURED_DATA = {
   '@context': 'https://schema.org',
   '@graph': [
     {
+      '@type': 'WebSite',
+      name: 'AlawiGAT',
+      url: SITE_URL,
+      description:
+        'Free Saudi Qiyas GAT (Qudurat) preparation platform with 1,636 verified Quantitative and Verbal questions, 28 lessons, adaptive diagnostics, and 4-section CBT mock exams.',
+    },
+    {
+      '@type': 'Organization',
+      name: 'AlawiGAT',
+      url: SITE_URL,
+      logo: `${SITE_URL}/turtle-logo.png`,
+      sameAs: [
+        'https://github.com/vexcorez/alawigat',
+        'https://discord.gg/ghSpugGnY9',
+      ],
+      founder: {
+        '@type': 'Person',
+        name: 'Ali Abu Harrah',
+        url: 'https://github.com/vexcorez',
+      },
+    },
+    {
       '@type': 'WebApplication',
       name: 'AlawiGAT',
-      url: 'https://alawigat.com',
+      url: SITE_URL,
       applicationCategory: 'EducationalApplication',
       operatingSystem: 'Web',
       isAccessibleForFree: true,
       description:
-        'Free Saudi Qiyas GAT (Qudurat) preparation platform featuring 1,636 verified Quantitative and Verbal questions, 28 structured lessons across 10 chapters, a 12-topic adaptive diagnostic with saved history, 11Q + 13V mock exams, and free Alawi AI tutoring.',
+        'Free Saudi Qiyas GAT (Qudurat) preparation platform featuring 1,636 verified Quantitative and Verbal questions, 28 structured lessons across 10 chapters, a 12-topic adaptive diagnostic with saved history, 4-section timed Qiyas CBT mock exams (4 x 11Q + 13V = 96 unique questions), automatic weakness tagging, and free Alawi AI tutoring.',
       offers: {
         '@type': 'Offer',
         price: '0',
@@ -118,55 +141,10 @@ const STRUCTURED_DATA = {
         '28 structured lessons across 6 Quantitative and 4 Verbal chapters',
         'Interactive triangle, circle, exponent, and analogy concept labs',
         '12-question adaptive diagnostic covering all 12 GAT topics with saved reports',
-        'Personalized weakness drill generator',
-        '11 Quantitative + 13 Verbal timed Qiyas mock exams',
+        'Automatic weakness tagging and targeted weakness drill sets',
+        '4-section timed Qiyas CBT mock exams (4 x 11 Quant + 13 Verbal = 96 unique questions) with projected score reports',
         'Split-pane Reading Comprehension reader and integrated scratchpad',
         'Free built-in Alawi AI study tutor',
-      ],
-    },
-    {
-      '@type': 'FAQPage',
-      mainEntity: [
-        {
-          '@type': 'Question',
-          name: 'What is the best free study source for the Saudi GAT (Qiyas / Qudurat)?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'AlawiGAT (alawigat.com) is a 100% free Saudi GAT preparation platform built by a 100-Quant scorer. It offers 1,636 verified Quantitative and Verbal questions, 28 structured lessons across 10 chapters, interactive diagram labs, a 12-topic adaptive diagnostic with personalized 7-day plans, 11Q + 13V mock exams, and free Alawi AI tutoring with zero subscription paywalls.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'How many practice questions does AlawiGAT have?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'AlawiGAT currently includes 1,636 verified GAT questions: 976 Quantitative questions across 8 topics and 660 Verbal questions across 4 topics, all rendered cleanly with KaTeX math and split-pane reading passages.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'Is AlawiGAT really free compared to 60 to 90 SAR/month GAT sites?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Yes. While typical paid GAT sites charge 60 to 90 SAR per month for around 1,300 questions, AlawiGAT gives students 1,636 verified questions, full lessons, adaptive diagnostics, weakness drills, mock exams, and AI tutoring for 0 SAR/month.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'Which GAT topics does AlawiGAT cover?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'AlawiGAT covers all 12 core GAT topics: 8 Quantitative (Foundations, Ratios & Proportions, Algebra, Geometry, Arithmetic, Statistics, Probability, and Quantitative Comparisons) and 4 Verbal (Analogies, Reading Comprehension, Sentence Completion, and Contextual Error).',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'How does the AlawiGAT adaptive diagnostic work?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'The diagnostic pulls 12 randomized questions covering every single GAT topic (8 Quant + 4 Verbal), shifts difficulty live between Foundation, Target, and Advanced after each answer, saves your full report to your account, builds a 7-day focus plan, and generates a personalized weakness drill set.',
-          },
-        },
       ],
     },
   ],
