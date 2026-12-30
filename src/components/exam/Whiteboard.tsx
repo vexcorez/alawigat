@@ -15,7 +15,7 @@ export default function Whiteboard({ isOpen, onClose, className = '' }: Whiteboa
 
   return (
     <div
-      className={`fixed bottom-4 right-4 z-50 w-[min(94vw,600px)] h-[430px] flex flex-col rounded-xl bg-[var(--card-bg)] border-2 border-[var(--ink-border)] shadow-[6px_6px_0px_var(--shadow-ink)] overflow-hidden ${className}`}
+      className={`fixed inset-x-3 bottom-3 sm:inset-x-auto sm:right-4 sm:bottom-4 z-50 w-auto sm:w-[min(92vw,620px)] h-[min(56dvh,450px)] flex flex-col rounded-xl bg-[var(--card-bg)] border-2 border-[var(--ink-border)] shadow-[6px_6px_0px_var(--shadow-ink)] overflow-hidden ${className}`}
     >
       <div className="flex items-center justify-between px-4 py-2 bg-[var(--accent)] border-b-2 border-[#0D120F] text-[#0D120F]">
         <span className="font-mono text-xs font-extrabold uppercase tracking-wide">

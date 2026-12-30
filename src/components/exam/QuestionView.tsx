@@ -205,7 +205,7 @@ export default function QuestionView({
     const isSelected = selectedOption === optionId;
 
     const base =
-      'group relative flex items-center justify-between px-4 sm:px-5 py-3.5 rounded-xl border-2 transition-all text-left';
+      'group relative flex items-center justify-between px-4 sm:px-5 py-3.5 min-h-[54px] rounded-xl border-2 transition-all text-left';
 
     if (isEliminated) {
       return `${base} border-[var(--ink-border)]/40 bg-[var(--panel-subtle)] opacity-45 cursor-not-allowed`;
@@ -258,10 +258,10 @@ export default function QuestionView({
   const correctOptionText = options.find((o) => o.id === question.correctOption)?.text || '';
 
   return (
-    <div className="flex-1 h-full min-h-0 flex flex-col lg:flex-row overflow-hidden bg-[var(--card-bg)] text-[var(--text-primary)] font-sans">
-      {/* Mobile/Tablet Tab Switcher for Reading Comprehension */}
+    <div className="flex-1 h-full min-h-0 flex flex-col lg:flex-row lg:overflow-hidden bg-[var(--card-bg)] text-[var(--text-primary)] font-sans">
+      {/* Phone-only Tab Switcher for Reading Comprehension (tablets show passage + question together) */}
       {hasPassage && (
-        <div className="lg:hidden flex items-center gap-2 px-4 py-2.5 border-b-2 border-[var(--ink-border)] bg-[var(--panel-subtle)] shrink-0">
+        <div className="md:hidden flex items-center gap-2 px-4 py-2.5 border-b-2 border-[var(--ink-border)] bg-[var(--panel-subtle)] shrink-0">
           <button
             type="button"
             onClick={() => setRcMobileTab('passage')}
@@ -291,9 +291,9 @@ export default function QuestionView({
       <div
         className={`${
           hasPassage
-            ? `lg:w-[54%] ${rcMobileTab === 'question' ? 'hidden lg:flex' : 'flex'}`
+            ? `md:flex lg:w-[54%] md:max-h-[42vh] lg:max-h-none ${rcMobileTab === 'question' ? 'hidden md:flex' : 'flex'}`
             : 'lg:w-[50%] flex'
-        } border-b-2 lg:border-b-0 lg:border-r-2 border-[var(--ink-border)] bg-[var(--bg-primary)] p-5 sm:p-7 lg:p-8 flex-col justify-start items-center overflow-y-auto space-y-5`}
+        } border-b-2 lg:border-b-0 lg:border-r-2 border-[var(--ink-border)] bg-[var(--bg-primary)] p-5 sm:p-6 lg:p-8 flex-col justify-start items-center overflow-y-auto space-y-5`}
       >
         {/* Tags & Actions (hidden on left pane when reading mode moves them to question pane) */}
         {!hasPassage && (
@@ -481,9 +481,9 @@ export default function QuestionView({
       <div
         className={`${
           hasPassage
-            ? `lg:w-[46%] ${rcMobileTab === 'passage' ? 'hidden lg:flex' : 'flex'}`
+            ? `md:flex lg:w-[46%] ${rcMobileTab === 'passage' ? 'hidden md:flex' : 'flex'}`
             : 'lg:w-[50%] flex'
-        } flex-1 flex-col justify-between overflow-y-auto p-5 sm:p-7 lg:p-8 space-y-5 bg-[var(--card-bg)]`}
+        } flex-1 flex-col justify-between overflow-y-auto p-5 sm:p-6 lg:p-8 space-y-5 bg-[var(--card-bg)]`}
       >
         <div className="space-y-4">
           {hasPassage && (
@@ -584,7 +584,7 @@ export default function QuestionView({
                         onToggleEliminate(option.id);
                       }}
                       title={isEliminated ? 'Restore choice' : 'Strike choice'}
-                      className={`p-2 rounded-xl border text-xs transition-colors tactile-press ${
+                      className={`w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-xl border text-xs transition-colors tactile-press shrink-0 ${
                         isEliminated
                           ? 'bg-[var(--panel-subtle)] text-[var(--text-primary)] border-[var(--border-subtle)]'
                           : 'bg-[var(--bg-primary)] text-[var(--text-muted)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'

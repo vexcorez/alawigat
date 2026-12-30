@@ -23,12 +23,14 @@ import {
   History,
   ArrowRight,
   Layers,
+  PenTool,
 } from 'lucide-react';
 import type { GATQuestion, OptionId, ExamStateMap, QuestionExamState } from '@/types/gat';
 import { useQuestionStore } from '@/context/QuestionStore';
 import { queueLearningEvent } from '@/lib/learning-activity';
 import { useQuestionTime } from '@/hooks/useQuestionTime';
 import QuestionView from '@/components/exam/QuestionView';
+import Whiteboard from '@/components/exam/Whiteboard';
 import ReportQuestionModal from '@/components/exam/ReportQuestionModal';
 import { MockExamConfiguratorModal } from '@/components/exam/MockExamConfiguratorModal';
 import MockExamResultsView, {
@@ -301,6 +303,7 @@ function ArenaContent() {
 
   const [isConfiguratorOpen, setIsConfiguratorOpen] = useState(false);
   const [isMobilePaletteOpen, setIsMobilePaletteOpen] = useState(false);
+  const [isWhiteboardOpen, setIsWhiteboardOpen] = useState(false);
   const [isConfirmNextSectionModalOpen, setIsConfirmNextSectionModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isEndModalOpen, setIsEndModalOpen] = useState(false);
@@ -789,7 +792,7 @@ function ArenaContent() {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {MOCK_CATALOG.map((exam) => {
                 const totalQs = exam.sections * QS_PER_SECTION;
                 const totalMins = exam.sections * exam.minutesPerSection;
@@ -991,6 +994,11 @@ function ArenaContent() {
             <span className="hidden sm:inline">Exit</span>
           </Link>
 
+          {/* Compact Section Badge (Phone) */}
+          <span className="md:hidden px-2 py-1 rounded-lg border-2 border-[#0D120F] bg-[var(--accent)] text-[#0D120F] font-mono text-[10px] font-black uppercase shrink-0">
+            S{activeSection}/{totalSections}
+          </span>
+
           {/* Section Pills (S1..S4) */}
           <div className="hidden md:flex items-center gap-1">
             {Array.from({ length: totalSections }, (_, i) => {
@@ -1025,7 +1033,7 @@ function ArenaContent() {
           <button
             type="button"
             onClick={handleReshuffleExam}
-            className="hidden lg:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--panel-subtle)] font-mono text-[11px] font-black uppercase cursor-pointer"
+            className="hidden xl:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--panel-subtle)] font-mono text-[11px] font-black uppercase cursor-pointer"
             title="Start with fresh random questions"
           >
             <Shuffle className="w-3.5 h-3.5" />
@@ -1049,38 +1057,55 @@ function ArenaContent() {
           <button
             type="button"
             onClick={() => setIsMobilePaletteOpen(true)}
-            className="md:hidden px-2.5 py-1.5 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] font-mono text-[11px] font-black flex items-center gap-1 cursor-pointer"
+            className="xl:hidden h-9 md:h-10 px-2.5 md:px-3 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--panel-subtle)] font-mono text-[11px] font-black flex items-center gap-1.5 cursor-pointer"
+            aria-label="Open section question map"
           >
-            <LayoutGrid className="w-3.5 h-3.5" />
+            <LayoutGrid className="w-4 h-4" />
             <span>{currentIndex + 1}/{sectionQuestions.length}</span>
           </button>
 
           <button
             type="button"
-            onClick={() => setIsReportModalOpen(true)}
-            className="p-2 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--panel-subtle)] cursor-pointer"
-            title="Report question"
+            onClick={() => setIsWhiteboardOpen((prev) => !prev)}
+            className={`p-2 md:p-2.5 rounded-lg border-2 cursor-pointer ${
+              isWhiteboardOpen
+                ? 'bg-[var(--accent)] border-[#0D120F] text-[#0D120F]'
+                : 'border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--panel-subtle)]'
+            }`}
+            title="Scratchpad"
+            aria-label="Toggle scratchpad"
           >
-            <Flag className="w-3.5 h-3.5" />
+            <PenTool className="w-3.5 h-3.5 md:w-4 md:h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsReportModalOpen(true)}
+            className="p-2 md:p-2.5 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--panel-subtle)] cursor-pointer"
+            title="Report question"
+            aria-label="Report question"
+          >
+            <Flag className="w-3.5 h-3.5 md:w-4 md:h-4" />
           </button>
 
           <button
             type="button"
             onClick={handleToggleFlag}
-            className={`p-2 rounded-lg border-2 cursor-pointer ${
+            className={`p-2 md:p-2.5 rounded-lg border-2 cursor-pointer ${
               currentState.isFlagged
                 ? 'bg-[var(--warm)] border-[#0D120F] text-[#0D120F]'
                 : 'border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--panel-subtle)]'
             }`}
             title="Flag question for review"
+            aria-label="Flag question for review"
           >
-            <Bookmark className={`w-3.5 h-3.5 ${currentState.isFlagged ? 'fill-current' : ''}`} />
+            <Bookmark className={`w-3.5 h-3.5 md:w-4 md:h-4 ${currentState.isFlagged ? 'fill-current' : ''}`} />
           </button>
 
           <BrutalButton
             variant="split"
             onClick={() => setIsEndModalOpen(true)}
-            className="!py-1.5 !px-3 !text-[11px]"
+            className="!py-1.5 md:!py-2 !px-3 !text-[11px]"
           >
             Finish
           </BrutalButton>
@@ -1088,7 +1113,7 @@ function ArenaContent() {
       </header>
 
       {/* Main Exam Body */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 flex flex-col md:flex-row gap-5 items-start">
+      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 lg:p-6 flex flex-col xl:flex-row gap-5 items-start">
         <div className="flex-1 w-full min-w-0 space-y-4">
           {activeQuestion ? (
             <div className="nb-card rounded-2xl overflow-hidden flex flex-col">
@@ -1166,8 +1191,8 @@ function ArenaContent() {
           )}
         </div>
 
-        {/* Desktop Navigator Split into Math (1-11) & English (12-24) */}
-        <aside className="hidden md:block w-68 lg:w-76 shrink-0 sticky top-20">
+        {/* Desktop Navigator Split into Math (1-11) & English (12-24) (1280px+) */}
+        <aside className="hidden xl:block w-72 shrink-0 sticky top-20">
           <div className="nb-card rounded-2xl p-4 sm:p-5 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--ink-border)]">
               <div>
@@ -1251,18 +1276,22 @@ function ArenaContent() {
         </aside>
       </main>
 
-      {/* Mobile Question Palette Drawer */}
+      {/* Mobile & Tablet Question Palette Drawer */}
       <AnimatePresence>
         {isMobilePaletteOpen && (
-          <div className="md:hidden fixed inset-0 z-50 flex justify-end bg-black/70">
+          <div
+            onClick={() => setIsMobilePaletteOpen(false)}
+            className="xl:hidden fixed inset-0 z-50 flex justify-end bg-black/70"
+          >
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={BOUNCY_SPRING}
-              className="w-full max-w-xs bg-[var(--card-bg)] border-l-2 border-[#0D120F] h-full p-5 flex flex-col justify-between gap-4"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-xs sm:max-w-sm md:max-w-md bg-[var(--card-bg)] border-l-2 border-[#0D120F] h-full p-5 sm:p-6 flex flex-col justify-between gap-4"
             >
-              <div className="space-y-4 overflow-y-auto">
+              <div className="space-y-5 overflow-y-auto pr-1">
                 <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--ink-border)]">
                   <div>
                     <h3 className="font-black uppercase text-base">Section {activeSection} Map</h3>
@@ -1273,46 +1302,137 @@ function ArenaContent() {
                   <button
                     type="button"
                     onClick={() => setIsMobilePaletteOpen(false)}
-                    className="w-8 h-8 rounded-lg border-2 border-[var(--ink-border)] flex items-center justify-center"
+                    className="w-9 h-9 rounded-lg border-2 border-[var(--ink-border)] flex items-center justify-center cursor-pointer"
+                    aria-label="Close question map"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
-                <div className="grid grid-cols-4 gap-2">
-                  {sectionQuestions.map((q, idx) => {
-                    const isCurrent = idx === currentIndex;
-                    const state = examState[q.id];
-                    const isAnswered = Boolean(state?.selectedOption);
-                    const isFlagged = Boolean(state?.isFlagged);
+                {/* Section Switcher inside Drawer */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {Array.from({ length: totalSections }, (_, i) => {
+                    const secNum = i + 1;
+                    const isActive = activeSection === secNum;
+                    const isDone = completedSections.includes(secNum);
+                    const isNext = secNum === activeSection + 1;
                     return (
                       <button
-                        key={q.id}
+                        key={secNum}
                         type="button"
+                        disabled={isDone || (!isActive && !isNext)}
                         onClick={() => {
-                          setCurrentIndex(idx);
                           setIsMobilePaletteOpen(false);
+                          handleSwitchSection(secNum);
                         }}
-                        className={`h-11 rounded-lg border-2 font-mono text-xs font-black ${
-                          isCurrent
-                            ? 'bg-[var(--accent)] border-[#0D120F] text-[#0D120F]'
-                            : isFlagged
-                            ? 'bg-[var(--warm)] border-[#0D120F] text-[#0D120F]'
-                            : isAnswered
-                            ? 'bg-[#0D120F] border-[#0D120F] text-[var(--accent)]'
-                            : 'bg-[var(--panel-subtle)] border-[var(--ink-border)] text-[var(--text-muted)]'
+                        className={`px-3 py-1.5 rounded-lg border-2 font-mono text-xs font-black uppercase inline-flex items-center gap-1 transition-all ${
+                          isActive
+                            ? 'bg-[var(--accent)] border-[#0D120F] text-[#0D120F] shadow-[2px_2px_0px_#0D120F]'
+                            : isDone
+                            ? 'bg-[var(--panel-subtle)] border-[var(--border-subtle)] text-[var(--text-muted)] line-through opacity-65 cursor-not-allowed'
+                            : isNext
+                            ? 'bg-[var(--card-bg)] border-[var(--ink-border)] text-[var(--text-primary)] hover:bg-[var(--warm)] hover:text-[#0D120F] cursor-pointer'
+                            : 'bg-[var(--panel-subtle)] border-[var(--border-subtle)] text-[var(--text-muted)] opacity-50 cursor-not-allowed'
                         }`}
                       >
-                        {idx + 1}
+                        {isDone && <CheckCircle2 className="w-3 h-3" />}
+                        {!isActive && !isDone && <Lock className="w-3 h-3" />}
+                        <span>S{secNum}</span>
                       </button>
                     );
                   })}
                 </div>
+
+                {/* Math (Q1 to Q11) */}
+                <div className="space-y-2">
+                  <div className="font-mono text-[11px] font-black uppercase text-[var(--text-muted)]">
+                    Math (Q1 to Q11)
+                  </div>
+                  <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                    {quantSlice.map((q, idx) => {
+                      const isCurrent = idx === currentIndex;
+                      const state = examState[q.id];
+                      const isAnswered = Boolean(state?.selectedOption);
+                      const isFlagged = Boolean(state?.isFlagged);
+                      return (
+                        <button
+                          key={q.id}
+                          type="button"
+                          onClick={() => {
+                            setCurrentIndex(idx);
+                            setIsMobilePaletteOpen(false);
+                          }}
+                          className={`h-11 rounded-lg border-2 font-mono text-xs font-black cursor-pointer ${
+                            isCurrent
+                              ? 'bg-[var(--accent)] border-[#0D120F] text-[#0D120F] shadow-[2px_2px_0px_#0D120F]'
+                              : isFlagged
+                              ? 'bg-[var(--warm)] border-[#0D120F] text-[#0D120F]'
+                              : isAnswered
+                              ? 'bg-[#0D120F] border-[#0D120F] text-[var(--accent)]'
+                              : 'bg-[var(--panel-subtle)] border-[var(--ink-border)] text-[var(--text-muted)]'
+                          }`}
+                        >
+                          {idx + 1}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* English (Q12 to Q24) */}
+                <div className="space-y-2">
+                  <div className="font-mono text-[11px] font-black uppercase text-[var(--text-muted)]">
+                    English (Q12 to Q24)
+                  </div>
+                  <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                    {verbalSlice.map((q, i) => {
+                      const idx = QUANT_PER_SECTION + i;
+                      const isCurrent = idx === currentIndex;
+                      const state = examState[q.id];
+                      const isAnswered = Boolean(state?.selectedOption);
+                      const isFlagged = Boolean(state?.isFlagged);
+                      return (
+                        <button
+                          key={q.id}
+                          type="button"
+                          onClick={() => {
+                            setCurrentIndex(idx);
+                            setIsMobilePaletteOpen(false);
+                          }}
+                          className={`h-11 rounded-lg border-2 font-mono text-xs font-black cursor-pointer ${
+                            isCurrent
+                              ? 'bg-[var(--accent)] border-[#0D120F] text-[#0D120F] shadow-[2px_2px_0px_#0D120F]'
+                              : isFlagged
+                              ? 'bg-[var(--warm)] border-[#0D120F] text-[#0D120F]'
+                              : isAnswered
+                              ? 'bg-[#0D120F] border-[#0D120F] text-[var(--accent)]'
+                              : 'bg-[var(--panel-subtle)] border-[var(--ink-border)] text-[var(--text-muted)]'
+                          }`}
+                        >
+                          {idx + 1}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
 
-              <BrutalButton variant="split" fullWidth onClick={() => setIsMobilePaletteOpen(false)}>
-                Return to Exam
-              </BrutalButton>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobilePaletteOpen(false);
+                    handleReshuffleExam();
+                  }}
+                  className="w-full py-2.5 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)] font-mono text-xs font-black uppercase inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Shuffle className="w-3.5 h-3.5" />
+                  <span>New Question Set</span>
+                </button>
+                <BrutalButton variant="split" fullWidth onClick={() => setIsMobilePaletteOpen(false)}>
+                  Return to Exam
+                </BrutalButton>
+              </div>
             </motion.div>
           </div>
         )}
@@ -1440,6 +1560,8 @@ function ArenaContent() {
           </div>
         )}
       </AnimatePresence>
+
+      <Whiteboard isOpen={isWhiteboardOpen} onClose={() => setIsWhiteboardOpen(false)} />
 
       <ReportQuestionModal
         isOpen={isReportModalOpen}

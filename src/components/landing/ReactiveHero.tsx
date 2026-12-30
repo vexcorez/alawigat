@@ -70,6 +70,9 @@ export default function ReactiveHero() {
   const mascotY = useTransform(smoothY, [-1, 1], [-14, 14]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (typeof window !== 'undefined' && !window.matchMedia('(pointer: fine)').matches) {
+      return;
+    }
     const rect = sectionRef.current?.getBoundingClientRect();
     if (!rect) return;
     const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -153,7 +156,7 @@ export default function ReactiveHero() {
           {/* 4 Honest Neo-Brutalist Stat Blocks */}
           <motion.div
             variants={POP_IN_ITEM}
-            className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4"
+            className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4"
           >
             {HERO_STATS.map((stat, i) => (
               <motion.div
@@ -164,7 +167,7 @@ export default function ReactiveHero() {
                 whileHover={{ y: -4, rotate: i % 2 === 0 ? -1 : 1 }}
                 className={`p-3.5 rounded-xl border-2 border-[#0D120F] shadow-[4px_4px_0px_#0D120F] ${stat.tone}`}
               >
-                <div className="text-2xl font-black font-mono leading-none tracking-tight">
+                <div className="text-xl xl:text-2xl font-black font-mono leading-none tracking-tight whitespace-nowrap">
                   {stat.value}
                 </div>
                 <div className="text-[11px] font-black uppercase mt-1.5 leading-tight">
@@ -261,7 +264,7 @@ export default function ReactiveHero() {
               initial={{ opacity: 1, scale: 0.82, rotate: 8 }}
               animate={{ opacity: 1, scale: 1, rotate: 4 }}
               transition={{ ...BOUNCY_SPRING, delay: 0.35 }}
-              className="hidden sm:flex absolute -top-5 -right-6 px-3 py-1.5 rounded-lg bg-[var(--accent)] border-2 border-[#0D120F] shadow-[4px_4px_0px_#0D120F] text-[#0D120F] font-mono text-[10px] font-black uppercase tracking-wider items-center gap-1"
+              className="hidden sm:flex absolute -top-5 -right-2 sm:-right-3 lg:-right-5 px-3 py-1.5 rounded-lg bg-[var(--accent)] border-2 border-[#0D120F] shadow-[4px_4px_0px_#0D120F] text-[#0D120F] font-mono text-[10px] font-black uppercase tracking-wider items-center gap-1"
             >
               <span>1,636 Live Bank</span>
             </motion.div>
@@ -272,7 +275,7 @@ export default function ReactiveHero() {
               initial={{ opacity: 1, scale: 0.82, rotate: -8 }}
               animate={{ opacity: 1, scale: 1, rotate: -4 }}
               transition={{ ...BOUNCY_SPRING, delay: 0.44 }}
-              className="hidden sm:flex absolute -bottom-5 -left-6 px-3 py-1.5 rounded-lg bg-[var(--warm)] border-2 border-[#0D120F] shadow-[4px_4px_0px_#0D120F] text-[#0D120F] font-mono text-[10px] font-black uppercase tracking-wider"
+              className="hidden sm:flex absolute -bottom-5 -left-2 sm:-left-3 lg:-left-5 px-3 py-1.5 rounded-lg bg-[var(--warm)] border-2 border-[#0D120F] shadow-[4px_4px_0px_#0D120F] text-[#0D120F] font-mono text-[10px] font-black uppercase tracking-wider"
             >
               11Q + 13V Mocks
             </motion.div>
@@ -283,7 +286,7 @@ export default function ReactiveHero() {
               initial={{ opacity: 1, scale: 0.82 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ ...BOUNCY_SPRING, delay: 0.52 }}
-              className="hidden sm:flex absolute -bottom-6 -right-4 px-2.5 py-1.5 rounded-xl bg-[#0D120F] border-2 border-[var(--accent)] shadow-[4px_4px_0px_var(--accent)] text-[#F5F4EC] font-mono text-[10px] font-black uppercase tracking-wider items-center gap-1.5"
+              className="hidden sm:flex absolute -bottom-6 -right-2 sm:-right-3 lg:-right-4 px-2.5 py-1.5 rounded-xl bg-[#0D120F] border-2 border-[var(--accent)] shadow-[4px_4px_0px_var(--accent)] text-[#F5F4EC] font-mono text-[10px] font-black uppercase tracking-wider items-center gap-1.5"
             >
               <TurtleMascot variant="tutor" className="w-5 h-5" animateHover={false} />
               <span>Alawi AI Tutor</span>

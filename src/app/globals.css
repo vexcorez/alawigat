@@ -320,6 +320,33 @@ h3 {
   transform: translate3d(1px, 2px, 0) scale(0.97);
 }
 
+/* Prevent sticky hover lift on touch devices (iPad / Android tablets / phones) */
+@media (hover: none) {
+  .nb-card-hover:hover,
+  .nb-btn:hover:not(:disabled),
+  .nb-chamfer-wrap:hover,
+  .nb-pill-notch-wrap:hover {
+    transform: none;
+  }
+  .nb-card-hover:hover {
+    box-shadow: 4px 4px 0px var(--shadow-ink);
+  }
+  .nb-card-accent.nb-card-hover:hover {
+    box-shadow: 5px 5px 0px var(--shadow-accent);
+  }
+  .nb-btn:hover:not(:disabled) {
+    box-shadow: 4px 4px 0px var(--shadow-ink);
+  }
+  .nb-slanted:hover:not(:disabled) {
+    transform: skewX(-12deg);
+    box-shadow: 4px 4px 0px var(--shadow-ink);
+  }
+  .nb-chamfer-wrap:hover,
+  .nb-pill-notch-wrap:hover {
+    filter: drop-shadow(4px 4px 0px var(--shadow-ink));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nb-btn,
   .nb-card,

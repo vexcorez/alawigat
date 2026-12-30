@@ -193,16 +193,24 @@ export default function HomePage() {
       <PwaInstallPrompt />
 
       {/* Header - Logo only, zero clutter */}
-      <header className="h-16 border-b-2 border-[var(--ink-border)] bg-[var(--bg-primary)] sticky top-0 z-40 px-4 sm:px-8 flex items-center justify-between">
+      <header className="h-16 border-b-2 border-[var(--ink-border)] bg-[var(--bg-primary)] sticky top-0 z-40 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
         <Link
           href="/"
           className="inline-flex items-center justify-center shrink-0 tactile-press"
           aria-label="AlawiGAT Home"
         >
-          <TurtleMascot variant="logo" className="w-12 h-12" />
+          <TurtleMascot variant="logo" className="w-11 h-11 sm:w-12 sm:h-12" />
         </Link>
 
-        <nav className="hidden md:flex items-center gap-6 font-mono text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+        {/* Compact Tablet Nav (768px to 1023px) */}
+        <nav className="hidden md:flex lg:hidden items-center gap-4 font-mono text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)] whitespace-nowrap">
+          <a href="#about-gat" className="hover:text-[var(--text-primary)]">What is GAT</a>
+          <Link href="/guides" className="hover:text-[var(--text-primary)]">Free Guides</Link>
+          <a href="#sampler" className="hover:text-[var(--text-primary)]">Try Check</a>
+        </nav>
+
+        {/* Full Desktop Nav (1024px+) */}
+        <nav className="hidden lg:flex items-center gap-5 font-mono text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)] whitespace-nowrap">
           <a href="#about-gat" className="hover:text-[var(--text-primary)]">What is GAT</a>
           <a href="#compare" className="hover:text-[var(--text-primary)]">Compare</a>
           <Link href="/guides" className="hover:text-[var(--text-primary)]">Free Guides</Link>
@@ -210,14 +218,14 @@ export default function HomePage() {
           <a href="#faq" className="hover:text-[var(--text-primary)]">FAQ</a>
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/login"
-            className="px-3.5 py-2 font-mono text-xs font-extrabold uppercase tracking-wide text-[var(--text-primary)] hover:underline whitespace-nowrap"
+            className="px-3 py-2 font-mono text-xs font-extrabold uppercase tracking-wide text-[var(--text-primary)] hover:underline whitespace-nowrap"
           >
             Sign In
           </Link>
-          <BrutalButton href="/login?mode=signup" variant="split">
+          <BrutalButton href="/login?mode=signup" variant="split" className="!whitespace-nowrap">
             Start Free
           </BrutalButton>
         </div>
@@ -375,7 +383,7 @@ export default function HomePage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
             <ScrollCardDrift index={0}>
               <BrutalCard variant="stepped" tabLabel="01 // SPEED LAB">
                 <div className="space-y-3">

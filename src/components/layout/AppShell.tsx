@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, LogOut, ShieldCheck, Compass, Search, Settings } from 'lucide-react';
+import { ChevronDown, LogOut, ShieldCheck, Compass, Search, Settings, Menu, X } from 'lucide-react';
 import { TurtleMascot } from '@/components/ui/OwlLogo';
 import {
   DeskIcon,
@@ -42,6 +42,7 @@ export default function AppShell({ children }: AppShellProps) {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const [showUserDropdown, setShowUserDropdown] = useState(false);
+  const [tabletNavOpen, setTabletNavOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isWhiteboardOpen, setIsWhiteboardOpen] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
@@ -172,6 +173,10 @@ export default function AppShell({ children }: AppShellProps) {
   }, []);
 
   useEffect(() => {
+    setTabletNavOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
     const handleOpenSettings = () => setIsSettingsOpen(true);
     window.addEventListener('open-gat-settings', handleOpenSettings);
     return () => window.removeEventListener('open-gat-settings', handleOpenSettings);
@@ -188,6 +193,18 @@ export default function AppShell({ children }: AppShellProps) {
 
   const isHome = pathname === '/';
   const isPracticeOrArena = pathname === '/practice' || pathname === '/arena';
+  const currentNavItem = BASE_NAV_ITEMS.find(
+    (item) =>
+      pathname === item.href ||
+      (item.href !== '/dashboard' && pathname?.startsWith(`${item.href}/`))
+  );
+  const currentNavLabel =
+    currentNavItem?.label ||
+    (pathname?.startsWith('/admin')
+      ? 'Admin'
+      : pathname?.startsWith('/settings')
+      ? 'Settings'
+      : 'AlawiGAT');
 
   if (isHome) {
     return (
@@ -219,17 +236,33 @@ export default function AppShell({ children }: AppShellProps) {
       <ScrollProgressRibbon />
 
       {/* Solid Zero-Blur Neo-Brutalist Header (Logo only - no text next to mascot) */}
-      <header className="sticky top-0 z-40 h-16 border-b-2 border-[var(--ink-border)] bg-[var(--bg-primary)] px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 select-none">
-        <div className="flex items-center gap-3 lg:gap-5 min-w-0">
+      <header className="sticky top-0 z-40 h-16 border-b-2 border-[var(--ink-border)] bg-[var(--bg-primary)] px-3 sm:px-5 lg:px-6 xl:px-8 flex items-center justify-between gap-2 select-none">
+        <div className="flex items-center gap-2.5 sm:gap-3 xl:gap-5 min-w-0">
+          {isPracticeOrArena && (
+            <button
+              type="button"
+              onClick={() => setTabletNavOpen(true)}
+              className="hidden md:inline-flex xl:hidden nb-btn h-10 px-3 rounded-lg bg-[var(--card-bg)] text-[var(--text-primary)] items-center gap-1.5 text-xs font-mono font-black uppercase cursor-pointer shrink-0"
+              aria-label="Open navigation menu"
+            >
+              <Menu className="w-4 h-4" />
+              <span>Nav</span>
+            </button>
+          )}
+
           <Link
             href="/dashboard"
             className="inline-flex items-center justify-center shrink-0 tactile-press"
             aria-label="AlawiGAT Desk"
           >
-            <TurtleMascot variant="logo" className="w-12 h-12" />
+            <TurtleMascot variant="logo" className="w-11 h-11 sm:w-12 sm:h-12" />
           </Link>
 
-          <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-1.5 min-w-0">
+          <span className="hidden md:inline-flex xl:hidden items-center px-2.5 py-1 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)] font-mono text-[11px] font-black uppercase tracking-wider text-[var(--text-primary)] whitespace-nowrap shrink-0">
+            {currentNavLabel}
+          </span>
+
+          <nav aria-label="Primary Navigation" className="hidden xl:flex items-center gap-1.5 min-w-0">
             {BASE_NAV_ITEMS.map((item) => {
               const isActive =
                 pathname === item.href ||
@@ -257,18 +290,18 @@ export default function AppShell({ children }: AppShellProps) {
           <button
             type="button"
             onClick={() => setIsCommandPaletteOpen(true)}
-            className="nb-btn h-9 px-2.5 rounded-lg bg-[var(--card-bg)] text-[var(--text-primary)] text-xs font-mono font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+            className="nb-btn h-9 md:h-10 px-2.5 md:px-3 rounded-lg bg-[var(--card-bg)] text-[var(--text-primary)] text-xs font-mono font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
             title={`Quick search (${osShortcut})`}
             aria-label="Search"
           >
-            <Search className="w-3.5 h-3.5" />
+            <Search className="w-4 h-4" />
             <span className="hidden sm:inline">{osShortcut}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsWhiteboardOpen((prev) => !prev)}
-            className={`hidden sm:inline-flex nb-btn items-center justify-center w-9 h-9 rounded-lg cursor-pointer ${
+            className={`hidden sm:inline-flex nb-btn items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-lg cursor-pointer ${
               isWhiteboardOpen
                 ? 'bg-[var(--warm)] text-[#0D120F]'
                 : 'bg-[var(--card-bg)] text-[var(--text-primary)]'
@@ -282,7 +315,7 @@ export default function AppShell({ children }: AppShellProps) {
           <button
             type="button"
             onClick={() => setIsSettingsOpen(true)}
-            className="nb-btn inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[var(--card-bg)] text-[var(--text-primary)] cursor-pointer"
+            className="nb-btn inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-lg bg-[var(--card-bg)] text-[var(--text-primary)] cursor-pointer"
             title="Settings"
             aria-label="Settings"
           >
@@ -293,14 +326,14 @@ export default function AppShell({ children }: AppShellProps) {
             <button
               type="button"
               onClick={() => setShowUserDropdown((prev) => !prev)}
-              className="nb-btn h-9 pl-1.5 pr-2.5 rounded-lg bg-[var(--card-bg)] text-[var(--text-primary)] flex items-center gap-2 text-xs font-extrabold whitespace-nowrap cursor-pointer"
+              className="nb-btn h-9 md:h-10 pl-1.5 pr-2.5 rounded-lg bg-[var(--card-bg)] text-[var(--text-primary)] flex items-center gap-2 text-xs font-extrabold whitespace-nowrap cursor-pointer"
               aria-expanded={showUserDropdown}
               aria-label="Account"
             >
               <div className="w-6 h-6 rounded-md bg-[var(--accent)] border-2 border-[#0D120F] text-[#0D120F] flex items-center justify-center text-[11px] font-mono font-extrabold shrink-0">
                 {currentUser.name.charAt(0).toUpperCase()}
               </div>
-              <span className="hidden lg:inline max-w-[100px] truncate">{currentUser.name}</span>
+              <span className="hidden xl:inline max-w-[100px] truncate">{currentUser.name}</span>
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showUserDropdown ? 'rotate-180' : ''}`} />
             </button>
 
@@ -380,34 +413,189 @@ export default function AppShell({ children }: AppShellProps) {
         </div>
       </header>
 
-      <main className={`flex-1 flex flex-col ${isPracticeOrArena ? 'pb-4 md:pb-8' : 'app-main-offset'}`}>
-        {children}
-      </main>
-
-      <footer className="hidden md:flex py-4 border-t-2 border-[var(--ink-border)] bg-[var(--bg-primary)] text-xs font-mono text-[var(--text-muted)] items-center justify-between px-8">
-        <div className="flex items-center gap-3">
-          <span className="font-bold text-[var(--text-primary)]">AlawiGAT</span>
-          <span>//</span>
-          <span>Built by <strong className="text-[var(--text-primary)]">Ali Abu Harrah</strong></span>
-          <span>&middot;</span>
-          <a href="https://github.com/vexcorez" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--text-primary)]">
-            GitHub
-          </a>
-        </div>
-        <div className="flex items-center gap-4">
-          <a
-            href="https://discord.gg/ghSpugGnY9"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 font-bold text-[var(--text-primary)] hover:underline"
+      <div className="flex-1 flex min-w-0">
+        {/* Custom Tablet Left Navigation Rail (768px to 1279px) */}
+        {!isPracticeOrArena && (
+          <aside
+            aria-label="Tablet Navigation"
+            className="hidden md:flex xl:hidden flex-col justify-between items-center w-[84px] shrink-0 border-r-2 border-[var(--ink-border)] bg-[var(--bg-primary)] sticky top-16 h-[calc(100dvh-4rem)] py-3 px-2 z-30 select-none"
           >
-            <img src="/icons/discord.png" alt="Discord" className="w-5 h-5 object-contain" />
-            <span>Discord</span>
-          </a>
-          <Link href="/privacy" className="hover:text-[var(--text-primary)]">Privacy</Link>
-          <Link href="/terms" className="hover:text-[var(--text-primary)]">Terms</Link>
+            <nav className="w-full flex flex-col gap-1.5">
+              {BASE_NAV_ITEMS.map((item) => {
+                const isActive =
+                  pathname === item.href ||
+                  (item.href !== '/dashboard' && pathname?.startsWith(`${item.href}/`));
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`w-full py-2.5 px-1 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all tactile-press ${
+                      isActive
+                        ? 'bg-[var(--accent)] border-[#0D120F] text-[#0D120F] shadow-[3px_3px_0px_#0D120F] font-black'
+                        : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--ink-border)] hover:bg-[var(--card-bg)] font-bold'
+                    }`}
+                  >
+                    <item.icon className="w-6 h-6 shrink-0" />
+                    <span className="text-[10px] font-mono uppercase tracking-tight leading-none">
+                      {item.label}
+                    </span>
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <div className="w-full flex flex-col gap-1.5 pt-2 border-t-2 border-[var(--ink-border)]">
+              <button
+                type="button"
+                onClick={() => setIsWhiteboardOpen((prev) => !prev)}
+                className={`w-full py-2.5 px-1 rounded-xl border-2 flex flex-col items-center justify-center gap-1 cursor-pointer tactile-press ${
+                  isWhiteboardOpen
+                    ? 'bg-[var(--warm)] border-[#0D120F] text-[#0D120F] shadow-[2px_2px_0px_#0D120F] font-black'
+                    : 'border-[var(--ink-border)] bg-[var(--card-bg)] text-[var(--text-primary)] font-bold'
+                }`}
+                title="Toggle Scratchpad"
+                aria-label="Toggle Scratchpad"
+              >
+                <SketchPenIcon className="w-5 h-5" />
+                <span className="text-[10px] font-mono uppercase tracking-tight leading-none">
+                  Pad
+                </span>
+              </button>
+
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  className={`w-full py-2 px-1 rounded-xl border-2 flex flex-col items-center justify-center gap-1 tactile-press ${
+                    pathname?.startsWith('/admin')
+                      ? 'bg-[var(--warm)] border-[#0D120F] text-[#0D120F] shadow-[2px_2px_0px_#0D120F] font-black'
+                      : 'border-[var(--ink-border)] bg-[var(--accent-soft)] text-[var(--text-primary)] font-bold'
+                  }`}
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                  <span className="text-[9px] font-mono uppercase tracking-tight leading-none">
+                    Admin
+                  </span>
+                </Link>
+              )}
+            </div>
+          </aside>
+        )}
+
+        <div className="flex-1 min-w-0 flex flex-col">
+          <main className={`flex-1 flex flex-col min-w-0 ${isPracticeOrArena ? 'pb-4 md:pb-8' : 'app-main-offset'}`}>
+            {children}
+          </main>
+
+          <footer className="hidden md:flex flex-wrap gap-y-2 gap-x-4 py-4 border-t-2 border-[var(--ink-border)] bg-[var(--bg-primary)] text-xs font-mono text-[var(--text-muted)] items-center justify-between px-4 md:px-6 lg:px-8">
+            <div className="flex items-center gap-3">
+              <span className="font-bold text-[var(--text-primary)]">AlawiGAT</span>
+              <span>//</span>
+              <span>Built by <strong className="text-[var(--text-primary)]">Ali Abu Harrah</strong></span>
+              <span>&middot;</span>
+              <a href="https://github.com/vexcorez" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--text-primary)]">
+                GitHub
+              </a>
+            </div>
+            <div className="flex items-center gap-4">
+              <a
+                href="https://discord.gg/ghSpugGnY9"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-bold text-[var(--text-primary)] hover:underline"
+              >
+                <img src="/icons/discord.png" alt="Discord" className="w-5 h-5 object-contain" />
+                <span>Discord</span>
+              </a>
+              <Link href="/privacy" className="hover:text-[var(--text-primary)]">Privacy</Link>
+              <Link href="/terms" className="hover:text-[var(--text-primary)]">Terms</Link>
+            </div>
+          </footer>
         </div>
-      </footer>
+      </div>
+
+      {/* Tablet Slide-Over Navigation Drawer (for Focus Views /practice & /arena) */}
+      <AnimatePresence>
+        {tabletNavOpen && (
+          <div
+            onClick={() => setTabletNavOpen(false)}
+            className="hidden md:flex xl:hidden fixed inset-0 z-50 bg-black/60"
+          >
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={BOUNCY_SPRING}
+              onClick={(e) => e.stopPropagation()}
+              className="w-72 h-full bg-[var(--bg-primary)] border-r-2 border-[var(--ink-border)] p-5 flex flex-col justify-between gap-4 shadow-[6px_0px_0px_var(--shadow-ink)]"
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--ink-border)]">
+                  <div className="flex items-center gap-2.5">
+                    <TurtleMascot variant="logo" className="w-10 h-10" animateHover={false} />
+                    <span className="font-black uppercase text-base tracking-tight">AlawiGAT</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setTabletNavOpen(false)}
+                    className="w-9 h-9 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] flex items-center justify-center cursor-pointer"
+                    aria-label="Close navigation menu"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <nav className="flex flex-col gap-2">
+                  {BASE_NAV_ITEMS.map((item) => {
+                    const isActive =
+                      pathname === item.href ||
+                      (item.href !== '/dashboard' && pathname?.startsWith(`${item.href}/`));
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setTabletNavOpen(false)}
+                        className={`h-[52px] px-4 rounded-xl border-2 flex items-center gap-3 text-sm font-black uppercase tracking-wide tactile-press ${
+                          isActive
+                            ? 'bg-[var(--accent)] border-[#0D120F] text-[#0D120F] shadow-[3px_3px_0px_#0D120F]'
+                            : 'bg-[var(--card-bg)] border-[var(--ink-border)] text-[var(--text-primary)] hover:bg-[var(--panel-subtle)]'
+                        }`}
+                      >
+                        <item.icon className="w-6 h-6 shrink-0" />
+                        <span>{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </nav>
+              </div>
+
+              <div className="space-y-2 pt-3 border-t-2 border-[var(--ink-border)]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTabletNavOpen(false);
+                    setIsWhiteboardOpen((prev) => !prev);
+                  }}
+                  className="w-full h-12 px-4 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--warm)] text-[#0D120F] font-mono text-xs font-black uppercase flex items-center gap-2.5 cursor-pointer"
+                >
+                  <SketchPenIcon className="w-5 h-5" />
+                  <span>{isWhiteboardOpen ? 'Hide Scratchpad' : 'Open Scratchpad'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTabletNavOpen(false);
+                    setIsSettingsOpen(true);
+                  }}
+                  className="w-full h-12 px-4 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--card-bg)] text-[var(--text-primary)] font-mono text-xs font-black uppercase flex items-center gap-2.5 cursor-pointer"
+                >
+                  <Settings className="w-4 h-4" />
+                  <span>Settings</span>
+                </button>
+              </div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Mobile Solid Neo-Brutalist Bottom Nav */}
       {!isPracticeOrArena && (

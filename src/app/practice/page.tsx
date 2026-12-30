@@ -428,7 +428,7 @@ function PracticeContent() {
       </div>
 
       {/* Paginated 50-question grid */}
-      <div className="grid grid-cols-5 gap-1.5 max-h-[340px] overflow-y-auto pr-0.5">
+      <div className="grid grid-cols-5 sm:grid-cols-6 xl:grid-cols-5 gap-2 xl:gap-1.5 max-h-[55vh] xl:max-h-[340px] overflow-y-auto pr-0.5">
         {pageIndices.map((idx) => {
           const isCurrent = idx === currentIndex;
           const state = userStates[filteredQuestions[shuffledIndices[idx] ?? idx]?.id];
@@ -444,7 +444,7 @@ function PracticeContent() {
                 setShowShortcut(false);
                 setIsMobilePaletteOpen(false);
               }}
-              className={`h-9 rounded-xl text-xs font-mono font-bold transition-all tactile-press flex items-center justify-center ${
+              className={`h-10 md:h-11 xl:h-9 rounded-xl text-xs font-mono font-bold transition-all tactile-press flex items-center justify-center ${
                 isCurrent
                   ? 'bg-[var(--accent)] text-white shadow-sm scale-105 z-10'
                   : isAnswered
@@ -533,8 +533,8 @@ function PracticeContent() {
 
       {/* Top Practice Toolbar */}
       <div className="surface-bar border-b border-[var(--border-subtle)] px-3 sm:px-6 py-3 sticky top-16 z-30">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-          <div className="flex items-center justify-between md:justify-start gap-3">
+        <div className="max-w-7xl mx-auto flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+          <div className="flex items-center justify-between xl:justify-start gap-3">
             <h1 className="text-base font-extrabold tracking-tight flex items-center gap-2">
               <span className="w-7 h-7 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center">
                 <Zap className="w-4 h-4" />
@@ -575,7 +575,7 @@ function PracticeContent() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between md:justify-end gap-2 overflow-x-auto scrollbar-none">
+          <div className="flex flex-wrap items-center justify-between xl:justify-end gap-2">
             {/* Filters */}
             <div className="flex items-center gap-0.5 bg-[var(--panel-subtle)] p-1 rounded-xl shrink-0">
               {(['all', 'quantitative', 'verbal', 'pinned'] as const).map((filter) => (
@@ -603,50 +603,50 @@ function PracticeContent() {
               <button
                 type="button"
                 onClick={() => setIsReportModalOpen(true)}
-                className="w-8 h-8 flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--card-bg)] text-[var(--text-muted)] hover:text-[var(--text-primary)] tactile-press"
+                className="w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--card-bg)] text-[var(--text-muted)] hover:text-[var(--text-primary)] tactile-press"
                 title="Report Question Error"
                 aria-label="Report Question Error"
               >
-                <Flag className="w-3.5 h-3.5" />
+                <Flag className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => setIsWhiteboardOpen((prev) => !prev)}
-                className={`w-8 h-8 flex items-center justify-center rounded-xl border tactile-press ${
+                className={`w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-xl border tactile-press ${
                   isWhiteboardOpen
-                    ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                    ? 'bg-[var(--accent)] text-[#0D120F] border-[#0D120F]'
                     : 'bg-[var(--card-bg)] text-[var(--text-muted)] border-[var(--border-subtle)]'
                 }`}
                 title="Whiteboard"
                 aria-label="Toggle Whiteboard"
               >
-                <PenTool className="w-3.5 h-3.5" />
+                <PenTool className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={handleShuffle}
-                className="w-8 h-8 flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--card-bg)] text-[var(--text-muted)] hover:text-[var(--text-primary)] tactile-press"
+                className="w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--card-bg)] text-[var(--text-muted)] hover:text-[var(--text-primary)] tactile-press"
                 title="Shuffle Order"
                 aria-label="Shuffle Order"
               >
-                <Shuffle className="w-3.5 h-3.5" />
+                <Shuffle className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={resetPracticeScore}
-                className="w-8 h-8 flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--card-bg)] text-[var(--text-muted)] hover:text-[var(--text-primary)] tactile-press"
+                className="w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--card-bg)] text-[var(--text-muted)] hover:text-[var(--text-primary)] tactile-press"
                 title="Reset Score"
                 aria-label="Reset Score"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <RotateCcw className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => setIsMobilePaletteOpen(true)}
-                className="lg:hidden h-8 px-2.5 rounded-xl bg-[var(--accent)] text-white font-mono font-bold text-xs flex items-center gap-1 tactile-press"
+                className="xl:hidden h-9 md:h-10 px-3 rounded-xl bg-[var(--accent)] border-2 border-[#0D120F] text-[#0D120F] font-mono font-black text-xs flex items-center gap-1.5 tactile-press shadow-[2px_2px_0px_#0D120F] cursor-pointer"
                 aria-label="Open Question Navigator"
               >
-                <LayoutGrid className="w-3.5 h-3.5" />
+                <LayoutGrid className="w-4 h-4" />
                 <span>
                   {filteredQuestions.length === 0 ? 0 : currentIndex + 1}/{filteredQuestions.length}
                 </span>
@@ -703,7 +703,7 @@ function PracticeContent() {
         </div>
       )}
 
-      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 lg:p-8 flex flex-col lg:flex-row gap-6 items-start">
+      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 lg:p-6 xl:p-8 flex flex-col xl:flex-row gap-6 items-start">
         <div className="flex-1 w-full min-w-0 space-y-4">
           {activeQuestion ? (
             <motion.div
@@ -786,7 +786,7 @@ function PracticeContent() {
                   <span>Prev</span>
                 </button>
 
-                <span className="text-xs font-mono font-semibold text-[var(--text-muted)] sm:hidden">
+                <span className="text-xs font-mono font-semibold text-[var(--text-muted)] xl:hidden">
                   {currentIndex + 1}/{filteredQuestions.length}
                 </span>
 
@@ -836,20 +836,20 @@ function PracticeContent() {
           )}
         </div>
 
-        {/* Desktop Paginated Navigator Sidebar */}
-        <aside className="hidden lg:block w-72 shrink-0 sticky top-36">
+        {/* Desktop Paginated Navigator Sidebar (1280px+) */}
+        <aside className="hidden xl:block w-72 shrink-0 sticky top-36">
           <div className="nb-card rounded-2xl p-5">
             {navigatorGrid}
           </div>
         </aside>
       </main>
 
-      {/* Mobile Navigator Sheet */}
+      {/* Mobile & Tablet Navigator Sheet */}
       <AnimatePresence>
         {isMobilePaletteOpen && (
           <div
             onClick={() => setIsMobilePaletteOpen(false)}
-            className="lg:hidden fixed inset-0 z-50 flex justify-end bg-black/65 "
+            className="xl:hidden fixed inset-0 z-50 flex justify-end bg-black/65"
           >
             <motion.div
               initial={{ x: '100%' }}
@@ -857,7 +857,7 @@ function PracticeContent() {
               exit={{ x: '100%' }}
               transition={BOUNCY_SPRING}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xs bg-[var(--card-bg)] h-full shadow-2xl p-5 flex flex-col justify-between overflow-y-auto"
+              className="w-full max-w-xs sm:max-w-sm md:max-w-md bg-[var(--card-bg)] border-l-2 border-[var(--ink-border)] h-full shadow-2xl p-5 sm:p-6 flex flex-col justify-between overflow-y-auto"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">

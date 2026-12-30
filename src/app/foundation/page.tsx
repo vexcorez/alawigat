@@ -288,24 +288,50 @@ export default function FoundationPage() {
           />
         </div>
 
-        {/* Mobile Chapter Drawer Trigger */}
-        <div className="lg:hidden flex items-center justify-between gap-3 p-3 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--card-bg)]">
-          <button
-            type="button"
-            onClick={() => setMobileDrawerOpen(true)}
-            className="inline-flex items-center gap-2 text-xs font-black uppercase text-[var(--text-primary)] cursor-pointer"
-          >
-            <Menu className="w-4 h-4 text-[var(--accent-strong)]" />
-            <span>
-              Chapters ({masteredInTrack}/{flatLessons.length})
-            </span>
-          </button>
-          <span className="font-mono text-[11px] font-bold text-[var(--text-muted)] truncate">
-            {activeChapter ? `Ch ${activeChapter.chapterNumber} // ${activeLesson?.number}` : ''}
-          </span>
+        {/* Mobile & Tablet Chapter Bar */}
+        <div className="lg:hidden flex flex-wrap items-center justify-between gap-2.5 p-3 sm:p-3.5 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--card-bg)] shadow-[3px_3px_0px_var(--shadow-ink)]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(true)}
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border-2 border-[#0D120F] bg-[var(--accent)] text-[#0D120F] font-mono text-xs font-black uppercase cursor-pointer shadow-[2px_2px_0px_#0D120F] shrink-0 tactile-press"
+            >
+              <Menu className="w-4 h-4" />
+              <span>Chapters</span>
+            </button>
+            <div className="min-w-0">
+              <div className="font-mono text-[11px] font-black uppercase text-[var(--text-primary)] truncate">
+                {activeChapter ? `Ch ${activeChapter.chapterNumber} // ${activeLesson?.number}` : 'Curriculum'}
+              </div>
+              <div className="font-mono text-[10px] font-bold text-[var(--text-muted)]">
+                {masteredInTrack}/{flatLessons.length} done ({progressPct}%)
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              disabled={!prevEntry}
+              onClick={() => prevEntry && handleSelectLesson(prevEntry.chapter.id, prevEntry.lesson.id)}
+              className="w-9 h-9 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)] flex items-center justify-center disabled:opacity-35 cursor-pointer tactile-press"
+              aria-label="Previous lesson"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              disabled={!nextEntry}
+              onClick={() => nextEntry && handleSelectLesson(nextEntry.chapter.id, nextEntry.lesson.id)}
+              className="w-9 h-9 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)] flex items-center justify-center disabled:opacity-35 cursor-pointer tactile-press"
+              aria-label="Next lesson"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Mobile & Tablet Drawer */}
         <AnimatePresence>
           {mobileDrawerOpen && (
             <motion.div
@@ -321,7 +347,7 @@ export default function FoundationPage() {
                 exit={{ x: '-100%' }}
                 transition={BOUNCY_SPRING}
                 onClick={(e) => e.stopPropagation()}
-                className="w-80 max-w-[88vw] h-full bg-[var(--card-bg)] border-r-2 border-[var(--ink-border)] p-5 overflow-y-auto space-y-4"
+                className="w-80 sm:w-96 max-w-[88vw] h-full bg-[var(--card-bg)] border-r-2 border-[var(--ink-border)] p-5 overflow-y-auto space-y-4"
               >
                 <div className="flex items-center justify-between">
                   <h2 className="font-black text-sm uppercase flex items-center gap-2">
@@ -344,7 +370,7 @@ export default function FoundationPage() {
         </AnimatePresence>
 
         {/* Main 2-Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)] gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)] gap-6 items-start">
           <aside className="hidden lg:block sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-1">
             {sidebarContent}
           </aside>

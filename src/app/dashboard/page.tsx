@@ -258,12 +258,12 @@ export default function DashboardPage() {
         </BrutalCard>
 
         {/* Live Metrics Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          <div className="nb-card rounded-xl p-5 space-y-1.5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+          <div className="nb-card rounded-xl p-5 space-y-1.5 min-w-0">
             <div className="font-mono text-[11px] font-extrabold uppercase text-[var(--text-muted)]">
               [ EST. SCORE ]
             </div>
-            <div className="text-4xl font-black font-mono">
+            <div className="text-3xl lg:text-4xl font-black font-mono">
               {metrics.projectedScore !== null ? `${metrics.projectedScore}` : '-'}
               {metrics.projectedScore !== null && <span className="text-lg text-[var(--text-muted)]">/100</span>}
             </div>
@@ -272,11 +272,11 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="nb-card rounded-xl p-5 space-y-1.5">
+          <div className="nb-card rounded-xl p-5 space-y-1.5 min-w-0">
             <div className="font-mono text-[11px] font-extrabold uppercase text-[var(--text-muted)]">
               [ DRILLS ]
             </div>
-            <div className="text-4xl font-black font-mono">
+            <div className="text-3xl lg:text-4xl font-black font-mono">
               {metrics.totalSolved}
               {metrics.overallAcc !== null && (
                 <span className="text-lg text-[var(--accent-strong)] ml-2">{metrics.overallAcc}%</span>
@@ -287,11 +287,11 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="nb-card rounded-xl p-5 space-y-1.5">
+          <div className="nb-card rounded-xl p-5 space-y-1.5 min-w-0">
             <div className="font-mono text-[11px] font-extrabold uppercase text-[var(--text-muted)]">
               [ LESSONS ]
             </div>
-            <div className="text-4xl font-black font-mono">
+            <div className="text-3xl lg:text-4xl font-black font-mono">
               {completedLessonIds.length}
               <span className="text-lg text-[var(--text-muted)]">/{lessons.length}</span>
             </div>
@@ -303,7 +303,7 @@ export default function DashboardPage() {
         </div>
 
         {/* 4 Unorthodox Module Tiles */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
           {[
             { href: '/foundation', title: 'Learn', meta: `${lessons.length} LESSONS`, desc: 'Live concept labs & shortcuts.', icon: LearnBookIcon, variant: 'stepped' as const, btn: 'tabbed' as const, cta: 'Explore', tabCode: '[01]' },
             { href: '/practice', title: 'Practice', meta: `${questions.length} QS`, desc: 'Drills, keys & Alawi AI.', icon: PracticeBoltIcon, variant: 'slice' as const, btn: 'slanted' as const, cta: 'Drill >>>' },
