@@ -203,7 +203,7 @@ export default function DashboardPage() {
         </motion.div>
 
         {/* Primary Action Banner */}
-        <BrutalCard variant="slice" tabLabel={diagnosticSnap ? 'PLACEMENT // LIVE' : 'NEXT STEP'} sticker="PRIORITY">
+        <BrutalCard variant="slice" fullHeight={false} tabLabel={diagnosticSnap ? 'PLACEMENT // LIVE' : 'NEXT STEP'} sticker="PRIORITY">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
               {diagnosticSnap ? (

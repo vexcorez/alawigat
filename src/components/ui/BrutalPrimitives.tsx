@@ -14,6 +14,7 @@ interface BrutalCardProps {
   tabLabel?: string;
   sticker?: string;
   accentShadow?: boolean;
+  fullHeight?: boolean;
   className?: string;
 }
 
@@ -27,6 +28,7 @@ export function BrutalCard({
   tabLabel,
   sticker,
   accentShadow = true,
+  fullHeight = true,
   className = '',
 }: BrutalCardProps) {
   const shadowClass = accentShadow
@@ -35,7 +37,7 @@ export function BrutalCard({
 
   if (variant === 'stacked') {
     return (
-      <div className="relative h-full">
+      <div className={`relative ${fullHeight ? 'h-full' : ''}`}>
         <div
           aria-hidden="true"
           className="absolute inset-0 translate-x-[6px] translate-y-[6px] rounded-xl bg-[var(--accent)] border-2 border-[#0D120F]"
@@ -45,7 +47,7 @@ export function BrutalCard({
           className="absolute inset-0 translate-x-[3px] translate-y-[3px] rounded-xl bg-[var(--card-bg)] border-2 border-[var(--ink-border)]"
         />
         <div
-          className={`relative h-full rounded-xl bg-[var(--card-bg)] border-2 border-[var(--ink-border)] p-6 flex flex-col justify-between ${className}`}
+          className={`relative ${fullHeight ? 'h-full' : ''} rounded-xl bg-[var(--card-bg)] border-2 border-[var(--ink-border)] p-6 flex flex-col justify-between ${className}`}
         >
           {sticker && (
             <span className="nb-sticker absolute -top-3.5 left-4 z-10">{sticker}</span>
@@ -62,7 +64,7 @@ export function BrutalCard({
   }
 
   return (
-    <div className={`relative h-full flex flex-col ${className}`}>
+    <div className={`relative ${fullHeight ? 'h-full' : ''} flex flex-col ${className}`}>
       {variant === 'stepped' && tabLabel && (
         <div className="self-start px-3.5 py-1.5 rounded-t-xl border-2 border-b-0 border-[var(--ink-border)] bg-[var(--card-bg)] font-mono text-[11px] font-extrabold uppercase tracking-wider text-[var(--accent-strong)] relative z-10 -mb-[2px]">
           {tabLabel}
@@ -74,7 +76,7 @@ export function BrutalCard({
       )}
 
       <div
-        className={`relative flex-1 flex flex-col justify-between bg-[var(--card-bg)] border-2 border-[var(--ink-border)] ${shadowClass} ${
+        className={`relative ${fullHeight ? 'flex-1' : ''} flex flex-col justify-between bg-[var(--card-bg)] border-2 border-[var(--ink-border)] ${shadowClass} ${
           variant === 'stepped'
             ? 'rounded-b-xl rounded-tr-xl'
             : variant === 'notch'
@@ -93,7 +95,7 @@ export function BrutalCard({
           </div>
         )}
 
-        <div className="p-6 flex-1 flex flex-col justify-between">
+        <div className={`p-6 ${fullHeight ? 'flex-1' : ''} flex flex-col justify-between`}>
           {variant !== 'stepped' && variant !== 'notch' && tabLabel && (
             <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-4">
               {tabLabel}

@@ -413,7 +413,7 @@ export default function AppShell({ children }: AppShellProps) {
         </div>
       </header>
 
-      <div className="flex-1 flex min-w-0">
+      <div className="flex-1 flex items-start min-w-0">
         {/* Custom Tablet Left Navigation Rail (768px to 1279px) */}
         {!isPracticeOrArena && (
           <aside
@@ -481,12 +481,12 @@ export default function AppShell({ children }: AppShellProps) {
           </aside>
         )}
 
-        <div className="flex-1 min-w-0 flex flex-col">
+        <div className="flex-1 min-w-0 min-h-[calc(100dvh-4rem)] flex flex-col">
           <main className={`flex-1 flex flex-col min-w-0 ${isPracticeOrArena ? 'pb-4 md:pb-8' : 'app-main-offset'}`}>
             {children}
           </main>
 
-          <footer className="hidden md:flex flex-wrap gap-y-2 gap-x-4 py-4 border-t-2 border-[var(--ink-border)] bg-[var(--bg-primary)] text-xs font-mono text-[var(--text-muted)] items-center justify-between px-4 md:px-6 lg:px-8">
+          <footer className="hidden md:flex mt-auto flex-wrap gap-y-2 gap-x-4 py-4 border-t-2 border-[var(--ink-border)] bg-[var(--bg-primary)] text-xs font-mono text-[var(--text-muted)] items-center justify-between px-4 md:px-6 lg:px-8">
             <div className="flex items-center gap-3">
               <span className="font-bold text-[var(--text-primary)]">AlawiGAT</span>
               <span>//</span>
