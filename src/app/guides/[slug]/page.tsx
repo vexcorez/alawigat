@@ -6,6 +6,7 @@ import { TurtleMascot } from '@/components/ui/OwlLogo';
 import { BrutalButton } from '@/components/ui/BrutalPrimitives';
 import MathText from '@/components/math/MathText';
 import StepVisualCard from '@/components/learn/StepVisualCard';
+import NotebookExampleCard from '@/components/learn/NotebookExampleCard';
 import { CURRICULUM_CHAPTERS } from '@/data/curriculum';
 import { SITE_URL } from '@/lib/site';
 
@@ -211,20 +212,11 @@ export default async function ChapterGuidePage({
 
                   {step.visual && <StepVisualCard visual={step.visual} />}
 
-                  <div className="rounded-xl border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)]/60 p-4 space-y-1.5 text-sm">
-                    <div className="font-mono text-[10px] font-black uppercase text-[var(--text-muted)]">
-                      Quick Example
-                    </div>
-                    <div className="font-bold">
-                      <MathText text={step.miniExample.problem} />
-                    </div>
-                    <div className="text-[var(--text-muted)] font-medium">
-                      <strong className="text-[var(--accent-strong)] font-mono text-[10px] uppercase mr-1">
-                        Solution:
-                      </strong>
-                      <MathText text={step.miniExample.solution} />
-                    </div>
-                  </div>
+                  <NotebookExampleCard
+                    title="Quick Example"
+                    problem={step.miniExample.problem}
+                    solution={step.miniExample.solution}
+                  />
 
                   {step.trapWarning && (
                     <div className="rounded-xl bg-[var(--warm)] border-2 border-[#0D120F] p-3.5 text-[#0D120F] text-xs sm:text-sm font-bold flex items-start gap-2">

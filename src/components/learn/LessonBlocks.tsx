@@ -17,6 +17,7 @@ import {
 import MathText from '@/components/math/MathText';
 import SolutionWalkthrough from '@/components/exam/SolutionWalkthrough';
 import StepVisualCard from '@/components/learn/StepVisualCard';
+import NotebookExampleCard from '@/components/learn/NotebookExampleCard';
 import { APPLE_EASE, BOUNCY_SPRING } from '@/components/ui/MotionPrimitives';
 import { useQuestionStore } from '@/context/QuestionStore';
 import type {
@@ -195,18 +196,13 @@ export function QuestionFormatsExplorer({
                 <MathText text={fmt.shortcutMove} />
               </div>
 
-              <div className="space-y-2">
-                {fmt.workedSteps.map((st, sIdx) => (
-                  <div key={sIdx} className="flex items-start gap-2.5 font-medium text-[var(--text-primary)]">
-                    <span className="w-5 h-5 rounded-md bg-[var(--accent)] border border-[#0D120F] text-[#0D120F] font-mono text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
-                      {sIdx + 1}
-                    </span>
-                    <span className="flex-1 min-w-0 leading-relaxed">
-                      <MathText text={st} />
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <NotebookExampleCard
+                title="Step-by-Step Notes"
+                lines={fmt.workedSteps.map((st, sIdx) => ({
+                  text: st,
+                  highlight: fmt.workedSteps.length >= 2 && sIdx === fmt.workedSteps.length - 1,
+                }))}
+              />
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t-2 border-[var(--ink-border)]">
                 <div className="text-xs font-bold text-rose-700 dark:text-rose-400 flex items-start gap-1.5 max-w-xl">
@@ -277,23 +273,12 @@ export function TeachingStepCard({
 
       {step.visual && <StepVisualCard visual={step.visual} />}
 
-      {/* Concrete Mini-Example */}
-      <div className="rounded-xl border-2 border-[var(--ink-border)] bg-[var(--card-bg)] overflow-hidden">
-        <div className="px-4 py-2 bg-[var(--panel-subtle)] border-b-2 border-[var(--ink-border)] font-mono text-[10px] font-black uppercase tracking-wider text-[var(--text-muted)]">
-          Quick Example
-        </div>
-        <div className="p-4 space-y-2 text-sm">
-          <div className="font-bold text-[var(--text-primary)]">
-            <MathText text={step.miniExample.problem} />
-          </div>
-          <div className="pt-2 border-t border-dashed border-[var(--border-subtle)] text-[var(--text-muted)] font-medium leading-relaxed">
-            <span className="font-mono text-[10px] font-black uppercase text-[var(--accent-strong)] mr-1.5">
-              Solution:
-            </span>
-            <MathText text={step.miniExample.solution} />
-          </div>
-        </div>
-      </div>
+      {/* Step-by-Step Student Notebook Example */}
+      <NotebookExampleCard
+        title="Quick Example"
+        problem={step.miniExample.problem}
+        solution={step.miniExample.solution}
+      />
 
       {step.trapWarning && (
         <div className="rounded-xl bg-[var(--warm)] border-2 border-[#0D120F] shadow-[3px_3px_0px_#0D120F] p-3.5 text-[#0D120F] text-xs sm:text-sm font-bold flex items-start gap-2.5">

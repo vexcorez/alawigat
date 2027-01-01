@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { InteractiveLabId } from '@/data/curriculum/types';
 import { BOUNCY_SPRING } from '@/components/ui/MotionPrimitives';
+import NotebookExampleCard from '@/components/learn/NotebookExampleCard';
 
 export interface InteractiveLabMeta {
   id: InteractiveLabId;
@@ -37,10 +38,10 @@ export const INTERACTIVE_LAB_CATALOG: InteractiveLabMeta[] = [
   },
   {
     id: 'exponent_rules',
-    title: 'Exponents, Power Compare & Mod-4 Lab',
+    title: 'Exponents, Power Compare & Pattern Lab',
     track: 'quantitative',
     tag: 'FOUNDATIONS',
-    description: 'Match prime bases, compare giant powers via GCD exponent reduction, and inspect units-digit cycles.',
+    description: 'Match prime bases, compare giant powers by shrinking exponents, and inspect units-digit patterns.',
   },
   {
     id: 'roots_radical_lab',
@@ -211,35 +212,26 @@ function DivisibilityNumberLab() {
         })}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-mono">
-        <div className="p-3 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)]">
-          <div className="text-[10px] font-bold uppercase text-[var(--text-muted)]">Digit & Alt Sum</div>
-          <div className="font-black text-sm mt-0.5">
-            Sum = {digitSum} (rem ÷ 9 = {safeNum % 9})
-          </div>
-          <div className="text-[11px] font-bold text-[var(--text-muted)]">Alt sum = {altSum}</div>
-        </div>
-
-        <div className="p-3 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)]">
-          <div className="text-[10px] font-bold uppercase text-[var(--text-muted)]">Prime Factorization</div>
-          <div className="font-black text-sm mt-0.5 text-[var(--accent-strong)]">
-            {isPrime
-              ? `${safeNum} (PRIME)`
-              : factors.map((f) => (f.exp > 1 ? `${f.p}^${f.exp}` : `${f.p}`)).join(' × ')}
-          </div>
-          <div className="text-[11px] font-bold text-[var(--text-muted)]">
-            Distinct primes: {factors.length}
-          </div>
-        </div>
-
-        <div className="p-3 rounded-xl border-2 border-[#0D120F] bg-[var(--warm)] text-[#0D120F]">
-          <div className="text-[10px] font-bold uppercase">Total Positive Factors</div>
-          <div className="font-black text-lg mt-0.5">{totalDivisors}</div>
-          <div className="text-[11px] font-bold">
-            ({factors.map((f) => `${f.exp}+1`).join(')(')})
-          </div>
-        </div>
-      </div>
+      <NotebookExampleCard
+        title={`Notebook Breakdown // n = ${safeNum}`}
+        lines={[
+          {
+            text: `Sum of digits: ${digits.join(' + ')} = ${digitSum} (remainder ÷ 9 = ${safeNum % 9})`,
+            tag: 'quick ÷ 9 test',
+          },
+          {
+            text: isPrime
+              ? `${safeNum} has no smaller factors (it is PRIME)`
+              : `Prime factors: ${factors.map((f) => (f.exp > 1 ? `${f.p}^${f.exp}` : `${f.p}`)).join(' × ')}`,
+            tag: isPrime ? 'prime' : `${factors.length} distinct`,
+          },
+          {
+            text: `Total positive factors: (${factors.map((f) => `${f.exp} + 1`).join(')(')}) = ${totalDivisors}`,
+            tag: 'add 1 & multiply',
+            highlight: true,
+          },
+        ]}
+      />
     </div>
   );
 }
@@ -305,14 +297,17 @@ function FractionBenchmarkLab() {
         ))}
       </div>
 
-      <div className="p-4 rounded-xl border-2 border-[#0D120F] bg-[var(--card-bg)] flex flex-wrap items-center justify-between gap-3 font-mono text-xs sm:text-sm">
-        <span>
-          Cross-multiply: <strong>{a} × {d} = {leftCross}</strong> vs. <strong>{b} × {c} = {rightCross}</strong>
-        </span>
-        <span className="px-3 py-1 rounded-lg bg-[var(--accent)] border-2 border-[#0D120F] text-[#0D120F] font-black uppercase text-xs">
-          {winner}
-        </span>
-      </div>
+      <NotebookExampleCard
+        title="Notebook Comparison // Cross-Multiply"
+        lines={[
+          { text: `Compare ${a}/${b} vs. ${c}/${d}`, tag: 'setup' },
+          {
+            text: `Left: ${a} × ${d} = ${leftCross}   |   Right: ${b} × ${c} = ${rightCross}`,
+            tag: 'multiply diagonally',
+          },
+          { text: `${winner}`, tag: 'answer', highlight: true },
+        ]}
+      />
     </div>
   );
 }
@@ -356,7 +351,7 @@ function ExponentRulesLab() {
         {[
           { id: 'prime', label: 'Prime Base' },
           { id: 'compare', label: 'Power Compare' },
-          { id: 'cycle', label: 'Units Digit (Mod 4)' },
+          { id: 'cycle', label: 'Units Digit (÷ 4)' },
         ].map((t) => (
           <button
             key={t.id}
@@ -399,27 +394,21 @@ function ExponentRulesLab() {
               <input type="range" min={1} max={3} value={p2} onChange={(e) => setP2(Number(e.target.value))} className="accent-[var(--accent)] w-20" />
             </label>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center font-mono">
-            <div className="p-3.5 rounded-xl bg-[var(--panel-subtle)] border-2 border-[var(--ink-border)]">
-              <div className="text-[10px] uppercase font-bold text-[var(--text-muted)]">Original</div>
-              <div className="text-base font-black">{base}^{p1} × {comp}^{p2}</div>
-            </div>
-            <div className="p-3.5 rounded-xl bg-[var(--panel-subtle)] border-2 border-[var(--ink-border)]">
-              <div className="text-[10px] uppercase font-bold text-[var(--text-muted)]">Same Base</div>
-              <div className="text-base font-black text-[var(--accent-strong)]">{base}^{p1} × {base}^{reducedExp}</div>
-            </div>
-            <div className="p-3.5 rounded-xl bg-[var(--accent)] border-2 border-[#0D120F] text-[#0D120F]">
-              <div className="text-[10px] uppercase font-bold">Result</div>
-              <div className="text-base font-black">{base}^{totalExp} = {result}</div>
-            </div>
-          </div>
+          <NotebookExampleCard
+            title="Notebook Steps // Match the Base"
+            lines={[
+              { text: `Rewrite ${comp}^${p2} = (${base}^2)^${p2} = ${base}^${reducedExp}`, tag: 'same base' },
+              { text: `Add exponents: ${base}^${p1} × ${base}^${reducedExp} = ${base}^(${p1} + ${reducedExp})`, tag: 'multiply rule' },
+              { text: `= ${base}^${totalExp} = ${result}`, tag: 'answer', highlight: true },
+            ]}
+          />
         </div>
       )}
 
       {tab === 'compare' && (
         <div className="space-y-4">
           <p className="text-xs font-semibold text-[var(--text-muted)]">
-            Divide both exponents by their GCD to shrink massive powers into mental math.
+            Divide both exponents by their biggest shared factor to shrink huge powers into mental math.
           </p>
           <div className="flex flex-wrap gap-4 text-xs font-mono font-bold">
             <label className="flex items-center gap-2">
@@ -431,22 +420,18 @@ function ExponentRulesLab() {
               <input type="range" min={20} max={120} step={20} value={nExp} onChange={(e) => setNExp(Number(e.target.value))} className="accent-[var(--warm)] w-28" />
             </label>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center font-mono text-xs">
-            <div className="p-3 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)]">
-              <div className="text-[10px] uppercase text-[var(--text-muted)]">GCD({mExp}, {nExp})</div>
-              <div className="text-lg font-black">{g}</div>
-            </div>
-            <div className="p-3 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--card-bg)]">
-              <div className="text-[10px] uppercase text-[var(--text-muted)]">3^{reducedA} vs 2^{reducedB}</div>
-              <div className="text-base font-black">{lhsVal} vs {rhsVal}</div>
-            </div>
-            <div className="p-3 rounded-xl border-2 border-[#0D120F] bg-[var(--accent)] text-[#0D120F]">
-              <div className="text-[10px] uppercase font-bold">Bigger Power</div>
-              <div className="text-base font-black">
-                {lhsVal > rhsVal ? `3^${mExp}` : lhsVal < rhsVal ? `2^${nExp}` : 'Equal'}
-              </div>
-            </div>
-          </div>
+          <NotebookExampleCard
+            title="Notebook Steps // Shrink Both Exponents"
+            lines={[
+              { text: `Biggest shared factor of ${mExp} and ${nExp} = ${g}`, tag: 'divide both by this' },
+              { text: `3^(${mExp}÷${g}) = 3^${reducedA} = ${lhsVal}   vs.   2^(${nExp}÷${g}) = 2^${reducedB} = ${rhsVal}`, tag: 'compare small numbers' },
+              {
+                text: lhsVal > rhsVal ? `3^${mExp} is bigger` : lhsVal < rhsVal ? `2^${nExp} is bigger` : 'Both powers are equal',
+                tag: 'answer',
+                highlight: true,
+              },
+            ]}
+          />
         </div>
       )}
 
@@ -487,9 +472,14 @@ function ExponentRulesLab() {
               );
             })}
           </div>
-          <div className="p-3 rounded-xl bg-[var(--warm)] border-2 border-[#0D120F] text-[#0D120F] font-mono text-xs font-black">
-            {digitExp} ÷ 4 gives remainder {rem} (use slot {pos}) =&gt; Units digit of {digitBase}^{digitExp} is {unitsDigit}
-          </div>
+          <NotebookExampleCard
+            title={`Notebook Steps // Last Digit of ${digitBase}^${digitExp}`}
+            lines={[
+              { text: `Divide exponent by 4: ${digitExp} ÷ 4 gives remainder ${rem}`, tag: 'pattern repeats every 4' },
+              { text: rem === 0 ? 'Remainder 0 -> use slot 4' : `Use slot ${pos} in [${cycle.join(', ')}]`, tag: `slot ${pos}` },
+              { text: `Last digit of ${digitBase}^${digitExp} = ${unitsDigit}`, tag: 'answer', highlight: true },
+            ]}
+          />
         </div>
       )}
     </div>
@@ -534,26 +524,23 @@ function RootsRadicalLab() {
         </label>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-mono text-center">
-        <div className="p-3.5 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)]">
-          <div className="text-[10px] uppercase font-bold text-[var(--text-muted)]">Largest Square Factor</div>
-          <div className="text-base font-black mt-0.5">
-            {outside * outside} × {inside}
-          </div>
-        </div>
-        <div className="p-3.5 rounded-xl border-2 border-[#0D120F] bg-[var(--accent)] text-[#0D120F]">
-          <div className="text-[10px] uppercase font-bold">Simplified Form</div>
-          <div className="text-lg font-black mt-0.5">
-            {inside === 1 ? `${outside}` : outside === 1 ? `√${n}` : `${outside}√${inside}`}
-          </div>
-        </div>
-        <div className="p-3.5 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--warm-soft)]">
-          <div className="text-[10px] uppercase font-bold text-[var(--text-muted)]">Between Integers</div>
-          <div className="text-base font-black mt-0.5">
-            {low === high ? `${low} (exact)` : `${low} < √${n} < ${high} (≈ ${exact.toFixed(2)})`}
-          </div>
-        </div>
-      </div>
+      <NotebookExampleCard
+        title={`Notebook Steps // Simplify √${n}`}
+        lines={[
+          { text: `Split ${n} into biggest square × leftover: ${outside * outside} × ${inside}`, tag: `${outside}² = ${outside * outside}` },
+          { text: `Pull square root of ${outside * outside} outside -> ${outside}`, tag: 'take out' },
+          {
+            text:
+              inside === 1
+                ? `Answer: ${outside} (exact)`
+                : outside === 1
+                ? `Stays √${n}, between ${low} and ${high} (≈ ${exact.toFixed(2)})`
+                : `Answer: ${outside}√${inside}   (between ${low} and ${high}, ≈ ${exact.toFixed(2)})`,
+            tag: 'simplified',
+            highlight: true,
+          },
+        ]}
+      />
     </div>
   );
 }
@@ -595,15 +582,23 @@ function AlgebraIdentityLab() {
               <input type="range" min={1} max={12} value={b} onChange={(e) => setB(Number(e.target.value))} className="accent-[var(--warm)] w-28" />
             </label>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
-            <div className="p-3.5 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)] space-y-1">
-              <div className="text-[10px] font-black uppercase text-[var(--accent-strong)]">Difference of Squares</div>
-              <div className="font-black text-sm">{a}² - {b}² = ({a}-{b})({a}+{b}) = {a - b} × {a + b} = {a * a - b * b}</div>
-            </div>
-            <div className="p-3.5 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)] space-y-1">
-              <div className="text-[10px] font-black uppercase text-[var(--accent-strong)]">Square of Sum</div>
-              <div className="font-black text-sm">({a}+{b})² = {a * a} + {2 * a * b} + {b * b} = {(a + b) * (a + b)}</div>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <NotebookExampleCard
+              title={`Difference of Squares: ${a}² - ${b}²`}
+              lines={[
+                { text: `${a}² - ${b}² = (${a} - ${b})(${a} + ${b})`, tag: 'split' },
+                { text: `= ${a - b} × ${a + b}`, tag: 'mental math' },
+                { text: `= ${a * a - b * b}`, tag: 'answer', highlight: true },
+              ]}
+            />
+            <NotebookExampleCard
+              title={`Square of Sum: (${a} + ${b})²`}
+              lines={[
+                { text: `(${a} + ${b})² = ${a}² + 2(${a})(${b}) + ${b}²`, tag: 'formula' },
+                { text: `= ${a * a} + ${2 * a * b} + ${b * b}`, tag: 'multiply out' },
+                { text: `= ${(a + b) * (a + b)}`, tag: 'answer', highlight: true },
+              ]}
+            />
           </div>
         </div>
       ) : (
@@ -613,9 +608,14 @@ function AlgebraIdentityLab() {
             <span className="px-2 py-0.5 rounded bg-[var(--warm)] border-2 border-[#0D120F] text-[#0D120F] font-black">{k}</span>
             <input type="range" min={2} max={15} value={k} onChange={(e) => setK(Number(e.target.value))} className="accent-[var(--accent)] w-32" />
           </label>
-          <div className="p-4 rounded-xl border-2 border-[#0D120F] bg-[var(--accent)] text-[#0D120F] font-mono text-sm font-black">
-            x² + 1/x² = {k}² - 2 = {k * k} - 2 = {k * k - 2}
-          </div>
+          <NotebookExampleCard
+            title="Notebook Steps // Reciprocal Shortcut"
+            lines={[
+              { text: `Start with: x + 1/x = ${k}`, tag: 'given' },
+              { text: `Square both sides and subtract 2: ${k}² - 2 = ${k * k} - 2`, tag: 'middle 2 cancels' },
+              { text: `x² + 1/x² = ${k * k - 2}`, tag: 'answer', highlight: true },
+            ]}
+          />
         </div>
       )}
     </div>
@@ -644,24 +644,20 @@ function PercentChangeLab() {
         </label>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center font-mono text-xs">
-        <div className="p-3.5 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)]">
-          <div className="text-[10px] uppercase text-[var(--text-muted)]">Start Price</div>
-          <div className="text-lg font-black">100 SAR</div>
-        </div>
-        <div className="p-3.5 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)]">
-          <div className="text-[10px] uppercase text-[var(--text-muted)]">After Step 1</div>
-          <div className="text-lg font-black">{afterFirst.toFixed(1)} SAR</div>
-        </div>
-        <div className="p-3.5 rounded-xl border-2 border-[#0D120F] bg-[var(--accent)] text-[#0D120F]">
-          <div className="text-[10px] uppercase font-bold">Final Price</div>
-          <div className="text-lg font-black">{finalPrice.toFixed(2)} SAR</div>
-        </div>
-      </div>
-
-      <div className="p-3 rounded-xl bg-[var(--warm)] border-2 border-[#0D120F] text-[#0D120F] text-xs font-mono font-black">
-        True Net Change: {netPct >= 0 ? `+${netPct.toFixed(1)}%` : `${netPct.toFixed(1)}%`} (Formula: {p1} + {p2} + ({p1}×{p2})/100) | Naive sum trap was {naiveSum >= 0 ? `+${naiveSum}%` : `${naiveSum}%`}
-      </div>
+      <NotebookExampleCard
+        title="Notebook Steps // Test with 100 SAR"
+        lines={[
+          { text: 'Start price = 100 SAR', tag: 'always start at 100' },
+          { text: `After Step 1 (${p1 >= 0 ? `+${p1}%` : `${p1}%`}): ${afterFirst.toFixed(1)} SAR`, tag: 'new base' },
+          { text: `After Step 2 (${p2 >= 0 ? `+${p2}%` : `${p2}%`}): ${finalPrice.toFixed(2)} SAR`, tag: 'applied to new base' },
+          {
+            text: `True net change = ${netPct >= 0 ? `+${netPct.toFixed(1)}%` : `${netPct.toFixed(1)}%`}`,
+            tag: 'answer',
+            highlight: true,
+          },
+        ]}
+        footerNote={`Trap alert: simply adding ${p1} + (${p2}) gives ${naiveSum >= 0 ? `+${naiveSum}%` : `${naiveSum}%`}, which misses the base change!`}
+      />
     </div>
   );
 }
@@ -898,20 +894,19 @@ function ClockAngleLab() {
           </svg>
         </div>
 
-        <div className="space-y-2.5 text-xs font-mono">
-          <div className="p-3 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)]">
-            <div className="text-[10px] uppercase text-[var(--text-muted)]">Time</div>
-            <div className="text-lg font-black">{hour}:{String(minute).padStart(2, '0')}</div>
-          </div>
-          <div className="p-3 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)]">
-            <div className="text-[10px] uppercase text-[var(--text-muted)]">|30H - 5.5M|</div>
-            <div className="text-sm font-black">|{30 * hour} - {5.5 * minute}| = {rawDiff}°</div>
-          </div>
-          <div className="p-3 rounded-xl border-2 border-[#0D120F] bg-[var(--accent)] text-[#0D120F]">
-            <div className="text-[10px] uppercase font-bold">Smallest Angle</div>
-            <div className="text-lg font-black">{smallerAngle}°</div>
-          </div>
-        </div>
+        <NotebookExampleCard
+          title={`Notebook Steps // Time ${hour}:${String(minute).padStart(2, '0')}`}
+          lines={[
+            { text: `Hour hand: 30 × ${hour} + 0.5 × ${minute} = ${hourAngle}°`, tag: 'moves with minutes too' },
+            { text: `Minute hand: 6 × ${minute} = ${minAngle}°`, tag: '6° per minute' },
+            { text: `Gap: |${hourAngle} - ${minAngle}| = ${rawDiff}°`, tag: 'subtract' },
+            {
+              text: rawDiff > 180 ? `Smaller angle: 360 - ${rawDiff} = ${smallerAngle}°` : `Smallest angle = ${smallerAngle}°`,
+              tag: 'answer',
+              highlight: true,
+            },
+          ]}
+        />
       </div>
     </div>
   );
@@ -946,20 +941,17 @@ function StatsShiftLab() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-mono text-center text-xs">
-        <div className="p-3 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)]">
-          <div className="text-[10px] uppercase text-[var(--text-muted)]">Mean</div>
-          <div className="text-lg font-black">{mean.toFixed(1)}</div>
-        </div>
-        <div className="p-3 rounded-xl border-2 border-[#0D120F] bg-[var(--warm)] text-[#0D120F]">
-          <div className="text-[10px] uppercase font-bold">Median (Unchanged!)</div>
-          <div className="text-lg font-black">{median}</div>
-        </div>
-        <div className="p-3 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--accent-soft)]">
-          <div className="text-[10px] uppercase text-[var(--text-muted)]">Shift vs 20</div>
-          <div className="text-sm font-black">{(mean - baseMean >= 0 ? '+' : '')}{(mean - baseMean).toFixed(1)} (= {(outlier - 20)}/5)</div>
-        </div>
-      </div>
+      <NotebookExampleCard
+        title="Notebook Steps // Outlier Impact"
+        lines={[
+          { text: `Sort small to big: [${sorted.join(', ')}]`, tag: 'sort first' },
+          {
+            text: `Mean = ${baseScores.reduce((a, b) => a + b, 0)} ÷ 5 = ${mean.toFixed(1)} (shift ${mean - baseMean >= 0 ? '+' : ''}${(mean - baseMean).toFixed(1)})`,
+            tag: `(${outlier - 20}) ÷ 5`,
+          },
+          { text: `Middle value (Median) = ${median} (unchanged!)`, tag: '3rd item', highlight: true },
+        ]}
+      />
     </div>
   );
 }
