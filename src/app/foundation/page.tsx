@@ -12,15 +12,21 @@ import {
   Menu,
   Target,
   X,
+  SlidersHorizontal,
 } from 'lucide-react';
 import AppShell from '@/components/layout/AppShell';
-import InteractiveConceptLab from '@/components/foundation/InteractiveConceptLab';
+import InteractiveConceptLab, {
+  INTERACTIVE_LAB_CATALOG,
+} from '@/components/foundation/InteractiveConceptLab';
 import {
   GuidedWalkthroughCard,
   LessonBankPractice,
   LessonQuizCard,
+  LessonTableCard,
+  QuestionFormatsExplorer,
   TeachingStepCard,
 } from '@/components/learn/LessonBlocks';
+import LearnAlawiAI from '@/components/learn/LearnAlawiAI';
 import { BrutalButton, BrutalSegmentedControl } from '@/components/ui/BrutalPrimitives';
 import { TurtleMascot } from '@/components/ui/OwlLogo';
 import { BOUNCY_SPRING } from '@/components/ui/MotionPrimitives';
@@ -43,6 +49,7 @@ export default function FoundationPage() {
   const { completedLessonIds, markLessonComplete, toggleLessonComplete } = useLessonStore();
 
   const [track, setTrack] = useState<CurriculumTrack>('quantitative');
+  const [viewMode, setViewMode] = useState<'lessons' | 'labs'>('lessons');
   const [expandedChapterIds, setExpandedChapterIds] = useState<string[]>([
     QUANT_CHAPTERS[0]?.id || '',
   ]);
@@ -50,6 +57,7 @@ export default function FoundationPage() {
     QUANT_CHAPTERS[0]?.lessons[0]?.id || ''
   );
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [aiPromptTrigger, setAiPromptTrigger] = useState<{ text: string; nonce: number } | null>(null);
 
   const trackChapters = useMemo(() => getChaptersByTrack(track), [track]);
 
@@ -277,17 +285,62 @@ export default function FoundationPage() {
             </div>
           </div>
 
-          <BrutalSegmentedControl
-            layoutId="learn-track-switch"
-            value={track}
-            onChange={handleTrackChange}
-            options={[
-              { id: 'quantitative', label: 'Quantitative' },
-              { id: 'verbal', label: 'Verbal' },
-            ]}
-          />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setViewMode((m) => (m === 'labs' ? 'lessons' : 'labs'))}
+              className={`px-3.5 py-2 rounded-xl border-2 font-mono text-xs font-black uppercase inline-flex items-center gap-1.5 cursor-pointer transition-all tactile-press ${
+                viewMode === 'labs'
+                  ? 'bg-[var(--warm)] border-[#0D120F] text-[#0D120F] shadow-[3px_3px_0px_#0D120F]'
+                  : 'bg-[var(--card-bg)] border-[var(--ink-border)] text-[var(--text-primary)] hover:bg-[var(--panel-subtle)]'
+              }`}
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+              <span>{viewMode === 'labs' ? 'Back to Lessons' : `Labs (${INTERACTIVE_LAB_CATALOG.length})`}</span>
+            </button>
+
+            <BrutalSegmentedControl
+              layoutId="learn-track-switch"
+              value={track}
+              onChange={(nextTrack) => {
+                setViewMode('lessons');
+                handleTrackChange(nextTrack);
+              }}
+              options={[
+                { id: 'quantitative', label: 'Quantitative' },
+                { id: 'verbal', label: 'Verbal' },
+              ]}
+            />
+          </div>
         </div>
 
+        {viewMode === 'labs' ? (
+          <div className="space-y-6">
+            <div className="nb-card-accent rounded-2xl p-5 sm:p-6 space-y-2">
+              <span className="nb-sticker">HANDS-ON LABS // {INTERACTIVE_LAB_CATALOG.length} SIMULATORS</span>
+              <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">
+                Interactive GAT Concept Labs
+              </h2>
+              <p className="text-sm text-[var(--text-muted)] font-medium max-w-2xl">
+                Drag sliders to test divisibility, fractions, giant powers, roots, algebra identities, percent traps, triangles, circle angles, clock hands, outliers, analogies, and verbal polarity pivots live.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-6">
+              {INTERACTIVE_LAB_CATALOG.map((lab) => (
+                <div key={lab.id} className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2 px-1">
+                    <span className="px-2 py-0.5 rounded bg-[var(--accent)] border border-[#0D120F] text-[#0D120F] font-mono text-[10px] font-black uppercase">
+                      {lab.tag}
+                    </span>
+                    <span className="text-xs text-[var(--text-muted)] font-medium">{lab.description}</span>
+                  </div>
+                  <InteractiveConceptLab type={lab.id} />
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+        <>
         {/* Mobile & Tablet Chapter Bar */}
         <div className="lg:hidden flex flex-wrap items-center justify-between gap-2.5 p-3 sm:p-3.5 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--card-bg)] shadow-[3px_3px_0px_var(--shadow-ink)]">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -427,15 +480,49 @@ export default function FoundationPage() {
                       {activeLesson.goal}
                     </p>
                   </div>
+
+                  {/* Quick Jump Anchor Pills */}
+                  <div className="flex flex-wrap gap-1.5 font-mono text-[10px] font-black uppercase">
+                    {activeLesson.referenceTables && activeLesson.referenceTables.length > 0 && (
+                      <a href="#section-tables" className="px-2.5 py-1 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--accent)] hover:text-[#0D120F]">
+                        Tables ({activeLesson.referenceTables.length})
+                      </a>
+                    )}
+                    {activeLesson.interactiveLab && (
+                      <a href="#section-lab" className="px-2.5 py-1 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--accent)] hover:text-[#0D120F]">
+                        Interactive Lab
+                      </a>
+                    )}
+                    <a href="#section-ideas" className="px-2.5 py-1 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--accent)] hover:text-[#0D120F]">
+                      Ideas ({activeLesson.steps.length})
+                    </a>
+                    {activeLesson.questionFormats && activeLesson.questionFormats.length > 0 && (
+                      <a href="#section-formats" className="px-2.5 py-1 rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] hover:bg-[var(--accent)] hover:text-[#0D120F]">
+                        Formats ({activeLesson.questionFormats.length})
+                      </a>
+                    )}
+                    <a href="#section-learn-ai" className="px-2.5 py-1 rounded-lg border-2 border-[#0D120F] bg-[var(--warm)] text-[#0D120F]">
+                      Learn AI
+                    </a>
+                  </div>
                 </header>
+
+                {/* Reference Cheat Tables */}
+                {activeLesson.referenceTables && activeLesson.referenceTables.length > 0 && (
+                  <div id="section-tables" className="space-y-4">
+                    {activeLesson.referenceTables.map((tbl) => (
+                      <LessonTableCard key={tbl.id} table={tbl} />
+                    ))}
+                  </div>
+                )}
 
                 {/* Optional Interactive Lab */}
                 {activeLesson.interactiveLab && (
                   <InteractiveConceptLab type={activeLesson.interactiveLab} />
                 )}
 
-                {/* Ordered Teaching Steps: Idea 01 -> Idea 02 -> Idea 03 */}
-                <div className="space-y-5">
+                {/* Ordered Teaching Steps */}
+                <div id="section-ideas" className="space-y-5">
                   {activeLesson.steps.map((step, i) => (
                     <TeachingStepCard
                       key={step.id}
@@ -446,10 +533,30 @@ export default function FoundationPage() {
                   ))}
                 </div>
 
+                {/* Qiyas Question Formats Explorer */}
+                {activeLesson.questionFormats && activeLesson.questionFormats.length > 0 && (
+                  <QuestionFormatsExplorer
+                    formats={activeLesson.questionFormats}
+                    onAskAI={(prompt) => setAiPromptTrigger({ text: prompt, nonce: Date.now() })}
+                  />
+                )}
+
                 {/* Full Exam Problem + Solution Walkthrough */}
                 <GuidedWalkthroughCard walkthrough={activeLesson.walkthrough} />
+                {activeLesson.extraWalkthroughs?.map((w, idx) => (
+                  <GuidedWalkthroughCard key={idx} walkthrough={w} />
+                ))}
 
-                {/* 3 Progressive Real Exam Questions */}
+                {/* Dedicated Curriculum-RAG Learn AI */}
+                <LearnAlawiAI
+                  key={activeLesson.id}
+                  lessonId={activeLesson.id}
+                  chapterId={activeChapter.id}
+                  lessonTitle={`${activeLesson.number} ${activeLesson.title}`}
+                  externalPrompt={aiPromptTrigger}
+                />
+
+                {/* Progressive Real Exam Questions */}
                 <LessonQuizCard
                   lessonId={activeLesson.id}
                   questions={activeLesson.quiz}
@@ -507,6 +614,8 @@ export default function FoundationPage() {
             )}
           </main>
         </div>
+        </>
+        )}
       </div>
     </AppShell>
   );

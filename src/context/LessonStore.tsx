@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import type { InteractiveLabId } from '@/data/curriculum/types';
 
 export interface LessonSection {
   heading: string;
@@ -24,11 +25,7 @@ export interface InteractiveCheck {
   explanation: string;
 }
 
-export type InteractiveLabType =
-  | 'special_triangles'
-  | 'circle_angles'
-  | 'exponent_rules'
-  | 'analogy_bridge';
+export type InteractiveLabType = InteractiveLabId;
 
 export interface LessonArticle {
   id: string;

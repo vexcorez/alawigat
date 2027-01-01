@@ -235,6 +235,72 @@ export default async function ChapterGuidePage({
                 </div>
               ))}
 
+              {lesson.referenceTables && lesson.referenceTables.length > 0 && (
+                <div className="space-y-4">
+                  {lesson.referenceTables.map((tbl) => (
+                    <div key={tbl.id} className="nb-card rounded-2xl overflow-hidden">
+                      <div className="px-5 py-3 bg-[var(--panel-subtle)] border-b-2 border-[var(--ink-border)] font-black uppercase text-sm">
+                        {tbl.title}
+                      </div>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                          <thead>
+                            <tr className="border-b-2 border-[var(--ink-border)] bg-[var(--accent)] text-[#0D120F] font-mono text-[11px] font-black uppercase">
+                              {tbl.headers.map((h, hi) => (
+                                <th key={hi} className={`px-4 py-2.5 ${hi > 0 ? 'border-l-2 border-[#0D120F]' : ''}`}>
+                                  <MathText text={h} />
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y-2 divide-[var(--ink-border)]">
+                            {tbl.rows.map((row, ri) => (
+                              <tr key={ri}>
+                                {row.map((cell, ci) => (
+                                  <td key={ci} className={`px-4 py-2.5 ${ci === 0 ? 'font-bold' : 'font-medium'} ${ci > 0 ? 'border-l-2 border-[var(--ink-border)]' : ''}`}>
+                                    <MathText text={cell} />
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {lesson.questionFormats && lesson.questionFormats.length > 0 && (
+                <div className="space-y-3">
+                  <div className="font-mono text-xs font-black uppercase text-[var(--accent-strong)]">
+                    Qiyas Question Formats ({lesson.questionFormats.length})
+                  </div>
+                  <div className="space-y-3">
+                    {lesson.questionFormats.map((fmt) => (
+                      <div key={fmt.id} className="nb-card rounded-2xl p-5 space-y-2.5 text-sm">
+                        <div className="font-mono text-[10px] font-black uppercase text-[var(--accent-strong)]">
+                          {fmt.formatTag}
+                        </div>
+                        <h3 className="text-base font-black uppercase">{fmt.title}</h3>
+                        <p className="text-xs text-[var(--text-muted)] font-semibold">
+                          <strong>How to spot:</strong> <MathText text={fmt.howToSpot} />
+                        </p>
+                        <div className="font-bold">
+                          <MathText text={fmt.exampleProblem} />
+                        </div>
+                        <div className="p-3 rounded-xl bg-[var(--warm)] border-2 border-[#0D120F] text-[#0D120F] text-xs font-bold">
+                          <strong>Shortcut:</strong> <MathText text={fmt.shortcutMove} />
+                        </div>
+                        <div className="text-xs font-mono font-black text-[var(--accent-strong)]">
+                          Answer: <MathText text={fmt.answer} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Worked Walkthrough */}
               <div className="nb-card rounded-2xl overflow-hidden">
                 <div className="px-5 py-3 bg-[#0D120F] text-[#F5F4EC] flex items-center justify-between font-mono text-[11px] font-black uppercase">
