@@ -5,6 +5,7 @@ import { AlertTriangle, ArrowRight, ChevronLeft, Target, Zap } from 'lucide-reac
 import { TurtleMascot } from '@/components/ui/OwlLogo';
 import { BrutalButton } from '@/components/ui/BrutalPrimitives';
 import MathText from '@/components/math/MathText';
+import StepVisualCard from '@/components/learn/StepVisualCard';
 import { CURRICULUM_CHAPTERS } from '@/data/curriculum';
 import { SITE_URL } from '@/lib/site';
 
@@ -207,6 +208,8 @@ export default async function ChapterGuidePage({
                       )}
                     </div>
                   )}
+
+                  {step.visual && <StepVisualCard visual={step.visual} />}
 
                   <div className="rounded-xl border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)]/60 p-4 space-y-1.5 text-sm">
                     <div className="font-mono text-[10px] font-black uppercase text-[var(--text-muted)]">

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import MathText from '@/components/math/MathText';
 import SolutionWalkthrough from '@/components/exam/SolutionWalkthrough';
+import StepVisualCard from '@/components/learn/StepVisualCard';
 import { APPLE_EASE, BOUNCY_SPRING } from '@/components/ui/MotionPrimitives';
 import { useQuestionStore } from '@/context/QuestionStore';
 import type {
@@ -163,7 +164,7 @@ export function QuestionFormatsExplorer({
                   className="px-3 py-1.5 rounded-lg bg-[var(--warm)] border-2 border-[#0D120F] text-[#0D120F] font-mono text-[10px] font-black uppercase inline-flex items-center gap-1.5 shadow-[2px_2px_0px_#0D120F] cursor-pointer tactile-press"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Ask Learn AI</span>
+                  <span>Ask Alawi AI</span>
                 </button>
               )}
             </div>
@@ -273,6 +274,8 @@ export function TeachingStepCard({
           )}
         </div>
       )}
+
+      {step.visual && <StepVisualCard visual={step.visual} />}
 
       {/* Concrete Mini-Example */}
       <div className="rounded-xl border-2 border-[var(--ink-border)] bg-[var(--card-bg)] overflow-hidden">

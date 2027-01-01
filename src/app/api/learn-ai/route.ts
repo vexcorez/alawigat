@@ -23,6 +23,7 @@ export const maxDuration = 90;
 const schema = z.object({
   lessonId: z.string().min(1).max(160),
   chapterId: z.string().max(160).optional(),
+  viewingContext: z.string().max(300).optional(),
   messages: z
     .array(
       z.object({
@@ -144,28 +145,44 @@ export async function POST(request: Request) {
     return immediateRefusalResponse(guard.refusal, wantsStream);
   }
 
-  const found = findCurriculumLesson(input.data.lessonId);
-  if (!found) {
+  const isLabsView = input.data.lessonId === '__labs__';
+  const found = isLabsView ? null : findCurriculumLesson(input.data.lessonId);
+  if (!isLabsView && !found) {
     return Response.json({ error: 'Lesson not found.' }, { status: 404 });
   }
 
-  const { chapter, lesson } = found;
-  const currentLessonBlock = formatLessonContextBlock(chapter, lesson);
-  const curriculumHits = retrieveCurriculumContext({
-    query: `${lesson.title} ${latestUserText}`,
-    activeLessonId: lesson.id,
-    activeTopic: lesson.relatedTopic,
-    maxChars: 2800,
-  });
+  const viewingLine = input.data.viewingContext
+    ? `Currently viewing on screen: ${input.data.viewingContext}\n`
+    : '';
+
+  const currentLessonBlock = isLabsView
+    ? `${viewingLine}AlawiGAT Interactive Concept Labs (12 live simulators covering divisibility, fractions, exponents, roots, algebra identities, percent change, special triangles, circle angles, clock angles, statistics shifts, verbal analogies, and verbal polarity pivots).`
+    : `${viewingLine}${formatLessonContextBlock(found!.chapter, found!.lesson)}`;
+
+  const curriculumHits = isLabsView
+    ? retrieveCurriculumContext({
+        query: latestUserText,
+        maxChars: 2800,
+      })
+    : retrieveCurriculumContext({
+        query: `${found!.lesson.title} ${latestUserText}`,
+        activeLessonId: found!.lesson.id,
+        activeTopic: found!.lesson.relatedTopic,
+        maxChars: 2800,
+      });
 
   const [studentProfileBlock, bankQuestions] = await Promise.all([
     loadStudentProfileContext(supabase, userId),
-    fetchMatchingBankQuestions(supabase, { topic: lesson.relatedTopic, limit: 3 }),
+    isLabsView
+      ? Promise.resolve('')
+      : fetchMatchingBankQuestions(supabase, { topic: found!.lesson.relatedTopic, limit: 3 }),
   ]);
 
   const ragContextBlock = [
     curriculumHits,
-    bankQuestions ? `Real Question Bank Samples (${lesson.relatedTopic}):\n${bankQuestions}` : '',
+    bankQuestions && found
+      ? `Real Question Bank Samples (${found.lesson.relatedTopic}):\n${bankQuestions}`
+      : '',
   ]
     .filter(Boolean)
     .join('\n\n');

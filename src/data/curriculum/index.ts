@@ -3,15 +3,33 @@ import { QUANT_CHAPTERS as RAW_QUANT_CHAPTERS } from './quantChapters';
 import { VERBAL_CHAPTERS as RAW_VERBAL_CHAPTERS } from './verbalChapters';
 import { FOUNDATIONS_CHAPTER } from './foundationsChapter';
 import { LESSON_ENRICHMENTS } from './enrichments';
+import { STEP_ENHANCEMENTS } from './stepEnhancements';
 
 function applyEnrichment(lesson: CurriculumLesson): CurriculumLesson {
   const enrich = LESSON_ENRICHMENTS[lesson.id];
-  if (!enrich) return lesson;
+  const enhancedSteps = lesson.steps.map((step) => {
+    const stepPatch = STEP_ENHANCEMENTS[step.id];
+    if (!stepPatch) return step;
+    return {
+      ...step,
+      formula: step.formula ?? stepPatch.formula,
+      visual: step.visual ?? stepPatch.visual,
+    };
+  });
+
+  if (!enrich) {
+    return {
+      ...lesson,
+      steps: enhancedSteps,
+    };
+  }
+
   return {
     ...lesson,
     interactiveLab: lesson.interactiveLab ?? enrich.interactiveLab,
     referenceTables: lesson.referenceTables ?? enrich.referenceTables,
     questionFormats: lesson.questionFormats ?? enrich.questionFormats,
+    steps: enhancedSteps,
   };
 }
 
@@ -29,7 +47,7 @@ function enrichChapter(chapter: CurriculumChapter): CurriculumChapter {
  * Total: 10 chapters, 31 rich lessons with Reference Tables, Qiyas Question Formats, and 12 Interactive Labs.
  */
 export const QUANT_CHAPTERS: CurriculumChapter[] = [
-  FOUNDATIONS_CHAPTER,
+  enrichChapter(FOUNDATIONS_CHAPTER),
   ...RAW_QUANT_CHAPTERS.slice(1).map(enrichChapter),
 ];
 

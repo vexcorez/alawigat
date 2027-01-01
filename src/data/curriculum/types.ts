@@ -43,6 +43,122 @@ export interface QuestionFormatCard {
   commonTrap: string;
 }
 
+export type StepVisualTone = 'accent' | 'warm' | 'danger' | 'neutral';
+
+export type StepVisual =
+  | {
+      kind: 'number_line';
+      title: string;
+      caption?: string;
+      min: number;
+      max: number;
+      points: Array<{ value: number; label: string; highlight?: StepVisualTone }>;
+      spans?: Array<{ from: number; to: number; label: string }>;
+    }
+  | {
+      kind: 'factor_split';
+      title: string;
+      caption?: string;
+      splits: Array<{ top: string; left: string; right: string; note: string; valid?: boolean }>;
+    }
+  | {
+      kind: 'power_cycle';
+      title: string;
+      caption?: string;
+      cycle: string[];
+      powers: Array<{ label: string; value: string }>;
+    }
+  | {
+      kind: 'parallel_angles';
+      title: string;
+      caption?: string;
+      highlights: Array<{ tag: string; rule: string; detail: string }>;
+    }
+  | {
+      kind: 'triangle_geometry';
+      title: string;
+      caption?: string;
+      variant: 'exterior_inequality' | 'pythagorean_triples';
+    }
+  | {
+      kind: 'circle_geometry';
+      title: string;
+      caption?: string;
+    }
+  | {
+      kind: 'motion_vectors';
+      title: string;
+      caption?: string;
+    }
+  | {
+      kind: 'reverse_flow';
+      title: string;
+      caption?: string;
+      forward: string[];
+      reverse: string[];
+      anchorNote?: string;
+    }
+  | {
+      kind: 'balance_cancel';
+      title: string;
+      caption?: string;
+      leftBefore: string;
+      rightBefore: string;
+      cancelled: string;
+      leftAfter: string;
+      rightAfter: string;
+    }
+  | {
+      kind: 'analogy_bridge';
+      title: string;
+      caption?: string;
+      left: string;
+      bridge: string;
+      right: string;
+      badExample?: string;
+      badge?: string;
+    }
+  | {
+      kind: 'spectrum_scale';
+      title: string;
+      caption?: string;
+      mode: 'polarity' | 'intensity' | 'category';
+      items: Array<{ label: string; sub?: string; tone?: StepVisualTone }>;
+    }
+  | {
+      kind: 'structure_map';
+      title: string;
+      caption?: string;
+      cards: Array<{ tag: string; from: string; arrow: string; to: string; example: string }>;
+    }
+  | {
+      kind: 'passage_blueprint';
+      title: string;
+      caption?: string;
+      variant:
+        | 'skeleton'
+        | 'contrast_pivot'
+        | 'keyword_scan'
+        | 'pronoun_link'
+        | 'inference_fence'
+        | 'traps_extreme_scope'
+        | 'traps_reverse_half';
+    }
+  | {
+      kind: 'sentence_polarity';
+      title: string;
+      caption?: string;
+      variant:
+        | 'contrast_flip'
+        | 'cause_lock'
+        | 'two_blank_funnel'
+        | 'two_blank_relation'
+        | 'clause_split'
+        | 'antonym_swap'
+        | 'lookalikes'
+        | 'collocation_fit';
+    };
+
 export interface TeachingStep {
   id: string;
   title: string;
@@ -51,6 +167,7 @@ export interface TeachingStep {
     expression: string;
     note?: string;
   };
+  visual?: StepVisual;
   miniExample: {
     problem: string;
     solution: string;

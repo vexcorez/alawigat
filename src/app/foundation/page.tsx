@@ -58,6 +58,7 @@ export default function FoundationPage() {
   );
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [aiPromptTrigger, setAiPromptTrigger] = useState<{ text: string; nonce: number } | null>(null);
+  const [aiOpenSignal, setAiOpenSignal] = useState(0);
 
   const trackChapters = useMemo(() => getChaptersByTrack(track), [track]);
 
@@ -501,9 +502,13 @@ export default function FoundationPage() {
                         Formats ({activeLesson.questionFormats.length})
                       </a>
                     )}
-                    <a href="#section-learn-ai" className="px-2.5 py-1 rounded-lg border-2 border-[#0D120F] bg-[var(--warm)] text-[#0D120F]">
-                      Learn AI
-                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setAiOpenSignal((n) => n + 1)}
+                      className="px-2.5 py-1 rounded-lg border-2 border-[#0D120F] bg-[var(--warm)] text-[#0D120F] cursor-pointer"
+                    >
+                      Alawi AI
+                    </button>
                   </div>
                 </header>
 
@@ -546,15 +551,6 @@ export default function FoundationPage() {
                 {activeLesson.extraWalkthroughs?.map((w, idx) => (
                   <GuidedWalkthroughCard key={idx} walkthrough={w} />
                 ))}
-
-                {/* Dedicated Curriculum-RAG Learn AI */}
-                <LearnAlawiAI
-                  key={activeLesson.id}
-                  lessonId={activeLesson.id}
-                  chapterId={activeChapter.id}
-                  lessonTitle={`${activeLesson.number} ${activeLesson.title}`}
-                  externalPrompt={aiPromptTrigger}
-                />
 
                 {/* Progressive Real Exam Questions */}
                 <LessonQuizCard
@@ -617,6 +613,29 @@ export default function FoundationPage() {
         </>
         )}
       </div>
+
+      <LearnAlawiAI
+        lessonId={viewMode === 'labs' ? '__labs__' : activeLesson?.id || '__labs__'}
+        chapterId={viewMode === 'labs' ? undefined : activeChapter?.id}
+        chapterNumber={viewMode === 'labs' ? undefined : activeChapter?.chapterNumber}
+        chapterTitle={viewMode === 'labs' ? undefined : activeChapter?.title}
+        lessonTitle={
+          viewMode === 'labs'
+            ? 'Interactive Concept Labs'
+            : activeLesson
+            ? `${activeLesson.number} ${activeLesson.title}`
+            : 'Learn Studio'
+        }
+        viewingContext={
+          viewMode === 'labs'
+            ? 'Student is browsing the 12 Interactive Concept Labs in Learn Studio.'
+            : activeChapter && activeLesson
+            ? `${activeChapter.section === 'quantitative' ? 'Quantitative' : 'Verbal'} Chapter ${activeChapter.chapterNumber} (${activeChapter.title}), Lesson ${activeLesson.number}: ${activeLesson.title}`
+            : undefined
+        }
+        externalPrompt={aiPromptTrigger}
+        openSignal={aiOpenSignal}
+      />
     </AppShell>
   );
 }
