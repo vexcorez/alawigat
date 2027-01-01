@@ -68,6 +68,7 @@ export default function SettingsModal({
     setWhiteboardDefault(mode);
     try {
       localStorage.setItem('alawi_wb_default_mode', mode);
+      window.dispatchEvent(new CustomEvent('alawigat-wb-mode-change', { detail: mode }));
       setAccentFeedback(`Default scratchpad set to ${mode === 'overlay' ? 'Screen Overlay' : 'Floating Window'}`);
       setTimeout(() => setAccentFeedback(null), 2500);
     } catch {}
@@ -76,6 +77,9 @@ export default function SettingsModal({
   const handleResetWhiteboardCanvas = () => {
     try {
       localStorage.removeItem('alawigat_whiteboard_data');
+      localStorage.removeItem('alawigat_ink_strokes_v1');
+      localStorage.removeItem('alawigat_practice_scratchpad_v2');
+      window.dispatchEvent(new Event('alawigat-scratchpad-cleared'));
       setAccentFeedback('Scratchpad cache cleared.');
       setTimeout(() => setAccentFeedback(null), 2500);
     } catch {}

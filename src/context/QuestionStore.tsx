@@ -438,6 +438,9 @@ export function QuestionStoreProvider({ children }: { children: React.ReactNode 
       localStorage.removeItem('alawigat_mock_exam_history_v1');
       localStorage.removeItem('alawigat_whiteboard_data');
       localStorage.removeItem('alawigat_whiteboard_state_v1');
+      localStorage.removeItem('alawigat_ink_strokes_v1');
+      localStorage.removeItem('alawigat_practice_scratchpad_v2');
+      window.dispatchEvent(new Event('alawigat-scratchpad-cleared'));
       localStorage.removeItem('alawigat_practice_time_v1');
       sessionStorage.clear();
     } catch (e) {

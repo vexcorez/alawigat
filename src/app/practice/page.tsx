@@ -28,7 +28,6 @@ import { TurtleMascot } from '@/components/ui/OwlLogo';
 import { useQuestionStore } from '@/context/QuestionStore';
 import type { GATQuestion, OptionId, QuestionExamState } from '@/types/gat';
 import QuestionView from '@/components/exam/QuestionView';
-import Whiteboard from '@/components/exam/Whiteboard';
 import ReportQuestionModal from '@/components/exam/ReportQuestionModal';
 import AlawiAI from '@/components/practice/AlawiAI';
 import { useQuestionTime } from '@/hooks/useQuestionTime';
@@ -115,6 +114,18 @@ function PracticeContent() {
   const [isWhiteboardOpen, setIsWhiteboardOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isMobilePaletteOpen, setIsMobilePaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const onScratchpadState = (e: Event) => {
+      const open = Boolean((e as CustomEvent<{ open?: boolean }>).detail?.open);
+      setIsWhiteboardOpen(open);
+    };
+    window.addEventListener('gat-scratchpad-state', onScratchpadState);
+    if (searchParams.get('tool') === 'whiteboard') {
+      window.dispatchEvent(new Event('open-gat-scratchpad'));
+    }
+    return () => window.removeEventListener('gat-scratchpad-state', onScratchpadState);
+  }, [searchParams]);
 
   const basePool = useMemo(() => {
     if (isVaultMode) {
@@ -611,7 +622,7 @@ function PracticeContent() {
               </button>
               <button
                 type="button"
-                onClick={() => setIsWhiteboardOpen((prev) => !prev)}
+                onClick={() => window.dispatchEvent(new Event('toggle-gat-scratchpad'))}
                 className={`w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-xl border tactile-press ${
                   isWhiteboardOpen
                     ? 'bg-[var(--accent)] text-[#0D120F] border-[#0D120F]'
@@ -878,7 +889,6 @@ function PracticeContent() {
         )}
       </AnimatePresence>
 
-      <Whiteboard isOpen={isWhiteboardOpen} onClose={() => setIsWhiteboardOpen(false)} />
       <ReportQuestionModal
         isOpen={isReportModalOpen}
         onClose={() => setIsReportModalOpen(false)}

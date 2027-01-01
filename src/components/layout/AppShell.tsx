@@ -178,9 +178,23 @@ export default function AppShell({ children }: AppShellProps) {
 
   useEffect(() => {
     const handleOpenSettings = () => setIsSettingsOpen(true);
+    const handleOpenScratchpad = () => setIsWhiteboardOpen(true);
+    const handleToggleScratchpad = () => setIsWhiteboardOpen((prev) => !prev);
     window.addEventListener('open-gat-settings', handleOpenSettings);
-    return () => window.removeEventListener('open-gat-settings', handleOpenSettings);
+    window.addEventListener('open-gat-scratchpad', handleOpenScratchpad);
+    window.addEventListener('toggle-gat-scratchpad', handleToggleScratchpad);
+    return () => {
+      window.removeEventListener('open-gat-settings', handleOpenSettings);
+      window.removeEventListener('open-gat-scratchpad', handleOpenScratchpad);
+      window.removeEventListener('toggle-gat-scratchpad', handleToggleScratchpad);
+    };
   }, []);
+
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent('gat-scratchpad-state', { detail: { open: isWhiteboardOpen } })
+    );
+  }, [isWhiteboardOpen]);
 
   const handleSignOut = async () => {
     setShowUserDropdown(false);

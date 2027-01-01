@@ -155,7 +155,7 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
       subtitle: 'Freehand canvas for solving calculations',
       icon: PenTool,
       action: () => {
-        router.push('/practice?tool=whiteboard');
+        window.dispatchEvent(new Event('open-gat-scratchpad'));
         onClose();
       },
     },
