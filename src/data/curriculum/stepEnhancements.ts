@@ -14,8 +14,8 @@ export const STEP_ENHANCEMENTS: Record<string, StepEnhancement> = {
   // === QUANT CHAPTER 1: FOUNDATIONS & NUMBER SENSE ===
   'q1-1-s3': {
     formula: {
-      expression: '|a - b| = \\text{distance between } a \\text{ and } b \\ge 0, \\quad |-x| = |x|',
-      note: 'Absolute value measures distance from 0, so it can never be negative.',
+      expression: '|x| = \\text{distance from } 0 \\text{ (always } \\ge 0\\text{)}',
+      note: 'Flip any negative sign to positive. Example: |-7| = 7 and |7| = 7.',
     },
     visual: {
       kind: 'number_line',
@@ -53,25 +53,25 @@ export const STEP_ENHANCEMENTS: Record<string, StepEnhancement> = {
   'q1-2-s1': {
     visual: {
       kind: 'factor_split',
-      title: 'Split Composite Divisors into Coprime Pairs',
-      caption: 'The two factors must share GCD = 1. Otherwise a number can pass both tests and still fail.',
+      title: 'Split Big Divisors into Two Easy Tests',
+      caption: 'Pick two smaller numbers that share NO factors other than 1 (like 3 and 4 for 12).',
       splits: [
-        { top: '6', left: '2', right: '3', note: 'Valid (GCD = 1)', valid: true },
-        { top: '12', left: '3', right: '4', note: 'Valid (GCD = 1)', valid: true },
-        { top: '12', left: '2', right: '6', note: 'Trap! GCD = 2', valid: false },
+        { top: '6', left: '2', right: '3', note: 'Works! (No shared factor)', valid: true },
+        { top: '12', left: '3', right: '4', note: 'Works! (No shared factor)', valid: true },
+        { top: '12', left: '2', right: '6', note: 'Trap! Both divide by 2', valid: false },
       ],
     },
   },
   'q1-2-s3': {
     formula: {
-      expression: '11 \\mid N \\iff \\left|\\sum \\text{odd-place digits} - \\sum \\text{even-place digits}\\right| \\in \\{0, 11, 22, \\dots\\}',
-      note: 'Add alternating digits into two groups, subtract, and check for a multiple of 11.',
+      expression: '(\\text{1st} + \\text{3rd} + \\dots) - (\\text{2nd} + \\text{4th} + \\dots) = 0 \\text{ or } 11',
+      note: 'Add every other digit into two groups, then subtract. If the result is 0 or a multiple of 11, it divides by 11 cleanly.',
     },
   },
   'q1-3-s2': {
     formula: {
-      expression: 'N = k^2 \\iff \\text{every prime exponent is even} \\iff \\text{divisor count } d(N) \\text{ is odd}',
-      note: 'Every non-square pairs divisors up (even count). Only a square leaves the middle root unpaired.',
+      expression: '\\text{Perfect Square} \\longrightarrow \\text{ODD number of factors}',
+      note: 'Normal numbers pair their factors up (even count). Perfect squares like 9 (1, 3, 9) have one middle factor with no partner, so the total count is odd.',
     },
   },
   'q1-4-s1': {
@@ -102,7 +102,7 @@ export const STEP_ENHANCEMENTS: Record<string, StepEnhancement> = {
     visual: {
       kind: 'power_cycle',
       title: 'Units-Digit 4-Cycle (Base 2) & Key Powers',
-      caption: 'Divide large exponents by 4. Remainder 1, 2, 3, 0 maps directly to the 4 cycle spots.',
+      caption: 'Divide the exponent by 4 and check the remainder: 1, 2, 3, or 0 (use 4th spot).',
       cycle: ['2', '4', '8', '6'],
       powers: [
         { label: '2^5', value: '32' },
@@ -116,26 +116,26 @@ export const STEP_ENHANCEMENTS: Record<string, StepEnhancement> = {
   },
   'q1-5-s2': {
     formula: {
-      expression: '\\text{Trailing zeros of } (2^a \\cdot 5^b \\cdot m) = \\min(a, b)',
-      note: 'Each 2 x 5 pair creates one factor of 10 (one trailing zero).',
+      expression: '\\text{One } 2 \\times \\text{One } 5 = 10 \\text{ (one zero at the end)}',
+      note: 'Count your 2s and 5s, then pick whichever exponent is smaller. That is the exact number of zeros at the end.',
     },
   },
   'q1-5-s3': {
     formula: {
-      expression: '\\underbrace{a^n + a^n + \\cdots + a^n}_{a \\text{ times}} = a \\cdot a^n = a^{n+1}',
-      note: 'Do not add exponents when adding powers. Factor out the common term first.',
+      expression: 'a^n + a^n + \\dots \\text{ (} a \\text{ times)} = a \\times a^n = a^{n+1}',
+      note: 'Example: 3^5 + 3^5 + 3^5 is three copies of 3^5, so 3 x 3^5 = 3^6. Never add exponents when adding terms.',
     },
   },
   'q1-6-s1': {
     formula: {
-      expression: '\\sqrt{x^2} = |x| \\ge 0 \\qquad \\text{vs.} \\qquad x^2 = k \\implies x = \\pm \\sqrt{k}',
-      note: 'The radical symbol alone always returns the non-negative root.',
+      expression: '\\sqrt{25} = +5 \\text{ only} \\qquad \\text{vs.} \\qquad x^2 = 25 \\longrightarrow x = +5 \\text{ or } -5',
+      note: 'A square root sign by itself always gives the positive answer. Only an x^2 equation has both + and -.',
     },
   },
   'q1-6-s3': {
     formula: {
-      expression: 'a^2 < N < (a+1)^2 \\implies a < \\sqrt{N} < a+1',
-      note: 'Sandwich N between the nearest two perfect squares to estimate without a calculator.',
+      expression: 'a^2 < N < (a+1)^2 \\longrightarrow a < \\sqrt{N} < a + 1',
+      note: 'Trap N between the two nearest perfect squares. Example: 49 < 50 < 64, so sqrt(50) is just above 7.',
     },
   },
 
@@ -148,14 +148,14 @@ export const STEP_ENHANCEMENTS: Record<string, StepEnhancement> = {
   },
   'q2-3-s1': {
     formula: {
-      expression: 'a^x = a^y \\implies x = y \\quad (a > 0,\\; a \\neq 1)',
-      note: 'Rewrite both sides with the same prime base before setting exponents equal.',
+      expression: 'a^x = a^y \\longrightarrow x = y',
+      note: 'Rewrite both sides with the same base number first, then just set the exponents equal.',
     },
   },
   'q2-3-s2': {
     formula: {
-      expression: 'x < y \\text{ and } c < 0 \\implies cx > cy',
-      note: 'Multiplying or dividing an inequality by a negative number reverses the sign.',
+      expression: '\\text{Multiply or divide by a negative} \\longrightarrow \\text{FLIP } < \\text{ and } >',
+      note: 'Example: -2x < 10 becomes x > -5.',
     },
   },
 
@@ -188,8 +188,8 @@ export const STEP_ENHANCEMENTS: Record<string, StepEnhancement> = {
   },
   'q4-2-s1': {
     formula: {
-      expression: '|a - b| < c < a + b \\qquad \\text{and} \\qquad \\angle_{\\text{ext}} = \\angle_1 + \\angle_2',
-      note: 'Any side must stay strictly between the difference and sum of the other two sides.',
+      expression: '(\\text{diff of 2 sides}) < \\text{3rd side} < (\\text{sum of 2 sides}), \\quad \\text{Outside Angle} = \\text{sum of 2 far inside angles}',
+      note: 'Any triangle side must sit strictly between the difference and sum of the other two sides.',
     },
     visual: {
       kind: 'triangle_geometry',
@@ -218,15 +218,15 @@ export const STEP_ENHANCEMENTS: Record<string, StepEnhancement> = {
     visual: {
       kind: 'circle_geometry',
       title: 'Key Circle Angle Theorems',
-      caption: 'Thales right angles and inscribed-to-central ratios appear constantly in Qiyas.',
+      caption: 'A triangle built on a diameter always makes a 90° corner, and opposite corners inside a circle add to 180°.',
     },
   },
 
   // === QUANT CHAPTER 5: WORD PROBLEMS & APPLICATIONS ===
   'q5-1-s2': {
     formula: {
-      expression: 'v_{\\text{opp}} = v_1 + v_2, \\qquad v_{\\text{same}} = |v_1 - v_2|, \\qquad t = \\frac{\\text{gap}}{v_{\\text{rel}}}',
-      note: 'Add speeds when moving toward or away from each other; subtract when chasing.',
+      expression: '\\text{Opposite ways: } S_1 + S_2, \\qquad \\text{Same way: } S_{\\text{fast}} - S_{\\text{slow}}',
+      note: 'Add speeds when moving toward or away from each other; subtract when one is chasing the other.',
     },
     visual: {
       kind: 'motion_vectors',
@@ -246,16 +246,16 @@ export const STEP_ENHANCEMENTS: Record<string, StepEnhancement> = {
   },
   'q5-3-s2': {
     formula: {
-      expression: '\\text{Ways} = m \\times n, \\qquad \\text{Cycle Item} = N \\bmod L',
-      note: 'Multiply independent choices. For repeating patterns of length L, remainder 0 means the last item.',
+      expression: '\\text{Total Ways} = m \\times n, \\qquad \\text{Cycle Spot} = \\text{remainder of } (N \\div \\text{cycle length})',
+      note: 'Multiply independent choices. For repeating patterns, divide N by the cycle length; if the remainder is 0, pick the last item.',
     },
   },
 
   // === QUANT CHAPTER 6: STATISTICS, PROBABILITY & COMPARISONS ===
   'q6-1-s2': {
     formula: {
-      expression: '\\text{Odd } n: x_{\\frac{n+1}{2}} \\qquad \\text{Even } n: \\frac{x_{\\frac{n}{2}} + x_{\\frac{n}{2}+1}}{2}',
-      note: 'Always sort the data from smallest to largest before picking the middle value.',
+      expression: '\\text{Sort small to big first} \\longrightarrow \\text{pick middle (or average of middle 2)}',
+      note: 'Never grab the middle of an unsorted list. Sort first, then take the center value.',
     },
   },
   'q6-2-s2': {
@@ -330,7 +330,7 @@ export const STEP_ENHANCEMENTS: Record<string, StepEnhancement> = {
   'v1-2-s1': {
     visual: {
       kind: 'spectrum_scale',
-      title: 'Synonyms vs Antonyms Polarity',
+      title: 'Synonyms vs Antonyms (Positive vs. Negative Tone)',
       mode: 'polarity',
       items: [
         { label: 'Synonym (+, +)', sub: 'Brave : Courageous', tone: 'accent' },
@@ -446,14 +446,14 @@ export const STEP_ENHANCEMENTS: Record<string, StepEnhancement> = {
   'v3-1-s1': {
     visual: {
       kind: 'sentence_polarity',
-      title: 'Contrast Signal Polarity Flip',
+      title: 'Contrast Signal Tone Flip',
       variant: 'contrast_flip',
     },
   },
   'v3-1-s2': {
     visual: {
       kind: 'sentence_polarity',
-      title: 'Cause-and-Effect Polarity Lock',
+      title: 'Cause-and-Effect Tone Lock',
       variant: 'cause_lock',
     },
   },
@@ -497,7 +497,7 @@ export const STEP_ENHANCEMENTS: Record<string, StepEnhancement> = {
   'v4-2-s2': {
     visual: {
       kind: 'sentence_polarity',
-      title: 'Meaning & Collocation Precision Check',
+      title: 'Natural Word Pairing Check',
       variant: 'collocation_fit',
     },
   },

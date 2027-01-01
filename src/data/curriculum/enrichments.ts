@@ -100,7 +100,7 @@ export const LESSON_ENRICHMENTS: Record<string, LessonEnrichment> = {
         title: 'Sequences & Inequalities Quick Reference',
         headers: ['Concept', 'Formula / Rule', 'Trap Alert'],
         rows: [
-          ['Gauss Sum', '$S_n = \\frac{n(\\text{First} + \\text{Last})}{2}$', 'Check $n$ carefully'],
+          ['Fast Sequence Sum', '$S_n = \\frac{n(\\text{First} + \\text{Last})}{2}$', 'Check $n$ carefully'],
           ['Term Count', '$n = \\frac{\\text{Last} - \\text{First}}{d} + 1$', 'Always add $+1$!'],
           ['Inequality Flip', 'Multiplying/dividing by **negative** flips $<$ to $>$', 'Watch $-2x > 6 \\Rightarrow x < -3$'],
           ['Same-Base Equation', '$b^x = b^y \\Rightarrow x = y$ ($b>1$)', 'Rewrite $4, 8, 9, 27$ first'],

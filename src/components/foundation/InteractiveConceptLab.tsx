@@ -26,7 +26,7 @@ export const INTERACTIVE_LAB_CATALOG: InteractiveLabMeta[] = [
     title: 'Divisibility, Primes & Factor Lab',
     track: 'quantitative',
     tag: 'FOUNDATIONS',
-    description: 'Inspect any integer from 12 to 9,999: live 2-11 tests, prime factorization, factor count, and mod 9 remainder.',
+    description: 'Inspect any integer from 12 to 9,999: live 2-11 tests, prime factorization, factor count, and remainder ÷ 9.',
   },
   {
     id: 'fraction_benchmark_lab',
@@ -100,10 +100,10 @@ export const INTERACTIVE_LAB_CATALOG: InteractiveLabMeta[] = [
   },
   {
     id: 'verbal_polarity_lab',
-    title: 'Signal Word & Polarity Flipper',
+    title: 'Signal Word & Tone Flipper',
     track: 'verbal',
     tag: 'COMPLETION',
-    description: 'Toggle between contrast and cause-effect pivots to see how sentence polarity shifts.',
+    description: 'Toggle between contrast and cause-effect pivots to see how sentence tone flips between positive (+) and negative (-).',
   },
 ];
 
@@ -215,7 +215,7 @@ function DivisibilityNumberLab() {
         <div className="p-3 rounded-xl border-2 border-[var(--ink-border)] bg-[var(--panel-subtle)]">
           <div className="text-[10px] font-bold uppercase text-[var(--text-muted)]">Digit & Alt Sum</div>
           <div className="font-black text-sm mt-0.5">
-            Sum = {digitSum} (mod 9 = {safeNum % 9})
+            Sum = {digitSum} (rem ÷ 9 = {safeNum % 9})
           </div>
           <div className="text-[11px] font-bold text-[var(--text-muted)]">Alt sum = {altSum}</div>
         </div>
@@ -488,7 +488,7 @@ function ExponentRulesLab() {
             })}
           </div>
           <div className="p-3 rounded-xl bg-[var(--warm)] border-2 border-[#0D120F] text-[#0D120F] font-mono text-xs font-black">
-            {digitExp} mod 4 = {rem} (use slot {pos}) =&gt; Units digit of {digitBase}^{digitExp} is {unitsDigit}
+            {digitExp} ÷ 4 gives remainder {rem} (use slot {pos}) =&gt; Units digit of {digitBase}^{digitExp} is {unitsDigit}
           </div>
         </div>
       )}
@@ -1082,7 +1082,7 @@ function VerbalPolarityLab() {
           )}
         </p>
         <p className="text-xs font-mono font-bold text-[var(--text-muted)]">
-          Rule: {pivot === 'contrast' ? 'Contrast pivots FLIP polarity (- becomes +).' : 'Cause/effect pivots KEEP polarity (- stays -).'}
+          Rule: {pivot === 'contrast' ? 'Contrast pivots FLIP the tone (- becomes +).' : 'Cause/effect pivots KEEP the tone (- stays -).'}
         </p>
       </div>
     </div>

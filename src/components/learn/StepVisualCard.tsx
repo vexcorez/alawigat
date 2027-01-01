@@ -149,8 +149,8 @@ function PowerCycleVisual({ visual }: { visual: Extract<StepVisual, { kind: 'pow
             <text x="80" y="76" textAnchor="middle" fontSize="10" fontWeight="900" fill="var(--text-muted)" fontFamily="monospace">
               CYCLE
             </text>
-            <text x="80" y="92" textAnchor="middle" fontSize="12" fontWeight="900" fill="var(--accent-strong)" fontFamily="monospace">
-              mod 4
+            <text x="80" y="92" textAnchor="middle" fontSize="11" fontWeight="900" fill="var(--accent-strong)" fontFamily="monospace">
+              ÷ 4 rem
             </text>
             {visual.cycle.slice(0, 4).map((digit, i) => {
               const positions = [
@@ -202,7 +202,7 @@ function ParallelAnglesVisual({ visual }: { visual: Extract<StepVisual, { kind: 
           <text x="72" y="106" fontSize="11" fontWeight="900" fill="var(--text-muted)" fontFamily="monospace">b</text>
           <text x="15" y="40" fontSize="9" fontWeight="800" fill="var(--text-muted)" fontFamily="monospace">L1</text>
           <text x="15" y="104" fontSize="9" fontWeight="800" fill="var(--text-muted)" fontFamily="monospace">L2</text>
-          <text x="112" y="148" fontSize="9" fontWeight="900" fill="var(--accent-strong)" fontFamily="monospace">a + b = 180 deg</text>
+          <text x="112" y="148" fontSize="9" fontWeight="900" fill="var(--accent-strong)" fontFamily="monospace">a + b = 180°</text>
         </svg>
 
         <div className="space-y-2">
@@ -292,13 +292,13 @@ function CircleGeometryVisual({ visual }: { visual: Extract<StepVisual, { kind: 
           <polygon points="36,75 144,75 90,21" fill="none" stroke="var(--warm)" strokeWidth="2.5" />
           <polyline points="83,28 90,35 97,28" fill="none" stroke="#0D120F" strokeWidth="1.5" />
           <text x="112" y="70" fontSize="10" fontWeight="900" fill="var(--accent-strong)" fontFamily="monospace">r</text>
-          <text x="77" y="15" fontSize="9" fontWeight="900" fill="var(--text-primary)" fontFamily="monospace">90 deg</text>
+          <text x="77" y="15" fontSize="9" fontWeight="900" fill="var(--text-primary)" fontFamily="monospace">90°</text>
           <text x="68" y="92" fontSize="9" fontWeight="800" fill="var(--text-muted)" fontFamily="monospace">diameter d=2r</text>
         </svg>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
           <div className="rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] p-2.5">
-            <div className="font-mono text-[10px] font-black uppercase text-[var(--accent-strong)]">Thales Rule</div>
-            <div className="font-bold text-[var(--text-primary)]">Angle on a diameter is always 90 deg.</div>
+            <div className="font-mono text-[10px] font-black uppercase text-[var(--accent-strong)]">Diameter Rule</div>
+            <div className="font-bold text-[var(--text-primary)]">Angle on a diameter is always 90°.</div>
           </div>
           <div className="rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] p-2.5">
             <div className="font-mono text-[10px] font-black uppercase text-[var(--accent-strong)]">Inscribed vs Central</div>
@@ -306,7 +306,7 @@ function CircleGeometryVisual({ visual }: { visual: Extract<StepVisual, { kind: 
           </div>
           <div className="rounded-lg border-2 border-[var(--ink-border)] bg-[var(--card-bg)] p-2.5 sm:col-span-2">
             <div className="font-mono text-[10px] font-black uppercase text-[var(--accent-strong)]">Inscribed Quad</div>
-            <div className="font-bold text-[var(--text-primary)]">Opposite angles always add up to 180 deg.</div>
+            <div className="font-bold text-[var(--text-primary)]">Opposite angles always add up to 180°.</div>
           </div>
         </div>
       </div>
@@ -543,7 +543,7 @@ function SentencePolarityVisual({ visual }: { visual: Extract<StepVisual, { kind
     contrast_flip: [
       { tag: 'Clause 1 (+)', text: 'Positive tone before pivot', tone: 'accent' },
       { tag: 'Signal', text: 'although / yet / despite / but', tone: 'warm' },
-      { tag: 'Blank (-)', text: 'Flip polarity to negative', tone: 'danger' },
+      { tag: 'Blank (-)', text: 'Flip tone to negative', tone: 'danger' },
     ],
     cause_lock: [
       { tag: 'Cause (+)', text: 'Strong effort or clear proof', tone: 'accent' },
@@ -560,7 +560,7 @@ function SentencePolarityVisual({ visual }: { visual: Extract<StepVisual, { kind
       { tag: 'Opposite Pair', text: '(+, -) or (-, +) for contrast signals', tone: 'warm' },
     ],
     clause_split: [
-      { tag: 'Before Connector', text: 'Read Clause 1 alone for polarity', tone: 'accent' },
+      { tag: 'Before Connector', text: 'Check if Clause 1 is positive (+) or negative (-)', tone: 'accent' },
       { tag: 'Connector', text: 'Split at however, because, although, but', tone: 'warm' },
       { tag: 'After Connector', text: 'Flag the word that breaks the logic', tone: 'danger' },
     ],

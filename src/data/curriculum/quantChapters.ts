@@ -61,7 +61,7 @@ export const QUANT_CHAPTERS: CurriculumChapter[] = [
         walkthrough: {
           problem: 'What is the **smallest number** you must subtract from $1,357$ to make it divisible by $9$?',
           shortcutLabel: 'DIGIT SUM MOD 9',
-          shortcutText: 'A number leaves the **exact same remainder mod 9** as the sum of its digits. No long division needed.',
+          shortcutText: 'A number leaves the **exact same remainder when divided by 9** as the sum of its digits. No long division needed.',
           steps: [
             {
               title: 'SUM THE DIGITS',
@@ -214,27 +214,27 @@ export const QUANT_CHAPTERS: CurriculumChapter[] = [
           },
           {
             id: 'q1-3-s2',
-            title: 'The Units-Digit Cycle Rule (Mod 4)',
+            title: 'The Units-Digit Pattern Rule (Divide by 4)',
             explanation:
               'To find the **last digit** of $a^n$, ignore everything except the **last digit of $a$**. Digits **$0, 1, 5, 6$** never change. Digits **$4, 9$** repeat every $2$ powers. Digits **$2, 3, 7, 8$** repeat every $4$ powers.',
             formula: {
-              expression: 'r = n \\bmod 4 \\quad (\\text{if } r = 0, \\text{ use } r = 4)',
+              expression: 'r = \\text{remainder of } (n \\div 4) \\quad (\\text{if } r = 0, \\text{ use } r = 4)',
               note: 'Look up the last digit of (units digit)^r.',
             },
             miniExample: {
               problem: 'Find the units digit of $3^{25}$.',
-              solution: '$25 \\bmod 4 = 1$, so the last digit equals $3^1 = \\mathbf{3}$.',
+              solution: '$25 \\div 4$ leaves remainder $1$, so the last digit equals $3^1 = \\mathbf{3}$.',
             },
           },
         ],
         walkthrough: {
           problem: 'What is the **units digit** of $7^{43} + 2^{18}$?',
-          shortcutLabel: 'MOD 4 BOTH TERMS',
-          shortcutText: 'Reduce both exponents mod $4$, compute each tiny power, and add only the last digits.',
+          shortcutLabel: 'DIVIDE EXPONENTS BY 4',
+          shortcutText: 'Find the remainder when each exponent is divided by $4$, compute each tiny power, and add only the last digits.',
           steps: [
             {
-              title: 'REDUCE EXPONENTS MOD 4',
-              body: '$43 \\bmod 4 = 3 \\Rightarrow 7^3 = 343$ (ends in **$3$**). $18 \\bmod 4 = 2 \\Rightarrow 2^2 = 4$ (ends in **$4$**).',
+              title: 'FIND REMAINDERS (÷ 4)',
+              body: '$43 \\div 4$ leaves remainder $3 \\Rightarrow 7^3 = 343$ (ends in **$3$**). $18 \\div 4$ leaves remainder $2 \\Rightarrow 2^2 = 4$ (ends in **$4$**).',
             },
             {
               title: 'ADD LAST DIGITS',
@@ -259,7 +259,7 @@ export const QUANT_CHAPTERS: CurriculumChapter[] = [
             prompt: 'What is the **units digit** of $3^{25}$?',
             options: ['1', '7', '3', '9'],
             correctIndex: 2,
-            shortcutHint: 'Cycle length is 4: $25 \\bmod 4 = 1$.',
+            shortcutHint: 'Pattern repeats every 4: $25 \\div 4$ leaves remainder $1$.',
             explanation: '$3^{25}$ ends in the same digit as $3^1 = \\mathbf{3}$.',
           },
           {
@@ -453,7 +453,7 @@ export const QUANT_CHAPTERS: CurriculumChapter[] = [
         id: 'quant-2-3-exponents-sequences',
         number: '2.3',
         title: 'Same-Base Exponents, Inequalities & Sequences',
-        goal: 'Rewrite exponential equations in one prime base, remember the inequality sign flip, and sum long sequences with Gauss.',
+        goal: 'Rewrite exponential equations with the same base, remember the inequality sign flip, and add long sequences fast.',
         estMinutes: 6,
         steps: [
           {
@@ -480,7 +480,7 @@ export const QUANT_CHAPTERS: CurriculumChapter[] = [
           },
           {
             id: 'q2-3-s3',
-            title: 'Arithmetic Sequences & Gauss Sum Formula',
+            title: 'Arithmetic Sequences & Fast Sum Formula',
             explanation:
               'For any evenly spaced list, pair the first and last terms instead of adding one by one. Count inclusive integers from $A$ to $B$ using **$B - A + 1$**.',
             formula: {
@@ -1286,7 +1286,7 @@ export const QUANT_CHAPTERS: CurriculumChapter[] = [
             prompt: 'A machine repeats: **orange, apple, lemon, mango**. What is the **135th** item?',
             options: ['Orange', 'Apple', 'Lemon', 'Mango'],
             correctIndex: 2,
-            shortcutHint: '$135 \\bmod 4 = 3$.',
+            shortcutHint: '$135 \\div 4$ leaves remainder $3$.',
             explanation: 'Remainder $3$ matches the 3rd item: **Lemon**.',
           },
           {

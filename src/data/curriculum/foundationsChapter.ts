@@ -11,20 +11,20 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
   section: 'quantitative',
   title: 'Foundations & Number Sense',
   summary:
-    'Master every Qiyas Foundations angle with 6 full lessons, cheat tables, and 24 real question formats covering parity, signs, divisibility, primes, factors, GCD/LCM, fractions, decimals, powers, cycles, and radicals.',
+    'Master every Qiyas Foundations angle with 6 clear lessons, cheat tables, and 24 real question formats covering even & odd rules, signs, divisibility, primes, factors, GCD/LCM, fractions, decimals, powers, patterns, and roots.',
   relatedTopic: 'basics_and_founding',
   lessons: [
     {
       id: 'quant-1-1-number-properties',
       number: '1.1',
-      title: 'Number Properties, Parity, Signs & Order of Operations',
-      goal: 'Stop losing easy points to negative signs, parentheses, parity rules, and fraction-between-0-and-1 comparison traps.',
+      title: 'Even & Odd Rules, Signs & Order of Operations',
+      goal: 'Stop losing easy points to negative signs, parentheses, even/odd rules, and fractions between 0 and 1.',
       estMinutes: 10,
       interactiveLab: 'divisibility_number_lab',
       referenceTables: [
         {
           id: 't-1-1-parity',
-          title: 'Even & Odd Parity Rules (Memorize Cold)',
+          title: 'Even & Odd Cheat Sheet (Know This Cold)',
           subtitle: 'Zero is EVEN. Never forget that during plug-in checks.',
           headers: ['Operation', 'Even & Even', 'Odd & Odd', 'Even & Odd'],
           rows: [
@@ -39,8 +39,8 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
           title: 'Number Class & Sign Traps on Qiyas',
           headers: ['Number Type', 'Key Property / Trap', 'Best Plug-In Test Values'],
           rows: [
-            ['Integer ($\\mathbb{Z}$)', 'Includes negatives AND **$0$**. Zero is neither positive nor negative.', '$-2, -1, 0, 1, 2$'],
-            ['Proper Fraction ($0 < x < 1$)', 'Squaring makes it **SMALLER** ($0.5^2 = 0.25$); $\\sqrt{x}$ makes it **BIGGER**.', '$\\frac{1}{2}$ or $\\frac{1}{4}$'],
+            ['Integers (..., -2, -1, 0, 1, 2, ...)', 'Includes negatives AND **$0$**. Zero is neither positive nor negative.', '$-2, -1, 0, 1, 2$'],
+            ['Small Fraction ($0 < x < 1$)', 'Squaring makes it **SMALLER** ($0.5^2 = 0.25$); $\\sqrt{x}$ makes it **BIGGER**.', '$\\frac{1}{2}$ or $\\frac{1}{4}$'],
             ['Negative Fraction ($-1 < x < 0$)', 'Even powers turn **positive**; odd powers stay **negative** and get closer to $0$.', '$-\\frac{1}{2}$'],
             ['$-x^2$ vs. $(-x)^2$', '$-3^2 = -(3^2) = -9$, while $(-3)^2 = (-3)(-3) = +9$.', '$-2$ and $-3$'],
           ],
@@ -64,7 +64,7 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
         },
         {
           id: 'qf-1-1-parity',
-          formatTag: 'FORMAT B // PARITY LOGIC',
+          formatTag: 'FORMAT B // EVEN & ODD',
           title: 'Must Be Even / Must Be Odd',
           howToSpot: 'Prompt says "$n$ is an integer/odd/even. Which expression MUST be even?"',
           exampleProblem: 'If $n$ is an odd integer, which expression must be **even**? (A) $n^2 + 2$ (B) $3n + 4$ (C) $n^2 + n$ (D) $2n + 1$',
@@ -152,7 +152,7 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
           id: 'q1-1-s4',
           title: 'The 5-Number Plug-In Protocol for Comparisons',
           explanation:
-            'When a Quant Comparison leaves $x$ unrestricted, test **two opposite regimes**: (1) a big positive like $2$, (2) zero or $1$, (3) a fraction like $\\frac{1}{2}$, and (4) a negative like $-2$. If the winner flips even once, the answer is instantly **D (Not enough info)**.',
+            'When a Quant Comparison leaves $x$ open, test 5 quick numbers: a big positive ($2$), a small fraction ($\\frac{1}{2}$), zero ($0$), a negative fraction ($-\\frac{1}{2}$), and a negative ($-2$). If the winner flips even once, the answer is instantly **D (Not enough info)**.',
           miniExample: {
             problem: 'Compare $x^2$ and $x$ (no constraint on $x$).',
             solution: 'At $x = 2$: $4 > 2$ (A wins). At $x = \\frac{1}{2}$: $0.25 < 0.5$ (B wins). Winner flipped, so **D**.',
@@ -213,7 +213,7 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
     {
       id: 'quant-1-2-divisibility',
       number: '1.2',
-      title: 'Divisibility Rules, Remainders & Modular Shortcuts',
+      title: 'Divisibility Rules, Remainders & Repeating Patterns',
       goal: 'Solve missing-digit puzzles, remainder problems, and repeating day/cycle questions in under 15 seconds with zero long division.',
       estMinutes: 10,
       interactiveLab: 'divisibility_number_lab',
@@ -231,20 +231,20 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
             ['$8$', 'Last **3 digits** divisible by $8$', '$5,120 \\to 120 = 8 \\times 15$ (YES)'],
             ['$9$', 'Sum of digits is divisible by $9$', '$4,725 \\to 18 \\div 9=2$ (YES)'],
             ['$10$', 'Last digit is $0$', '$3,240$ (YES)'],
-            ['$11$', 'Alternating sum $(d_1+d_3+\\dots)-(d_2+d_4+\\dots)$ is $0$ or $\\pm 11k$', '$1,353 \\to (1+5)-(3+3)=0$ (YES)'],
+            ['$11$', 'Add every other digit into 2 groups, subtract: result is $0$ or a multiple of $11$', '$1,353 \\to (1+5)-(3+3)=0$ (YES)'],
             ['$12$', 'Passes BOTH **$3$** and **$4$**', '$1,524$: sum $12$ & $24$ div by $4$ (YES)'],
           ],
         },
         {
           id: 't-1-2-rem',
-          title: 'Modular Remainder Rules (Saves Huge Time)',
-          headers: ['Problem Pattern', 'Shortcut Formula', 'Quick Example'],
+          title: 'Fast Remainder Shortcuts (No Long Division)',
+          headers: ['Problem Pattern', 'Shortcut Rule', 'Quick Example'],
           rows: [
-            ['Remainder mod $9$ or $3$', 'Sum digits first, then divide by $9$ or $3$', '$4,517 \\bmod 9 \\equiv 17 \\bmod 9 = 8$'],
-            ['Remainder of $(a + b)$', '$((a \\bmod m) + (b \\bmod m)) \\bmod m$', '$(101 + 203) \\bmod 5 = (1+3)=4$'],
-            ['Remainder of $(a \\times b)$', '$((a \\bmod m) \\times (b \\bmod m)) \\bmod m$', '$(97 \\times 53) \\bmod 10 = 7 \\times 3 = 1$'],
-            ['Add to make divisible by $m$', '$m - (n \\bmod m)$ (if rem $> 0$)', '$19 \\div 6$ rem $1 \\Rightarrow$ add $6-1=5$'],
-            ['Subtract to make divisible by $m$', '$n \\bmod m$', '$19 \\div 6$ rem $1 \\Rightarrow$ subtract $1$'],
+            ['Remainder when dividing by $9$ or $3$', 'Add the digits first, then divide that small sum', '$4,517 \\to 17 \\div 9$ leaves remainder $8$'],
+            ['Remainder of a sum $(a + b)$', 'Find each small remainder first, then add', '$(101 + 203) \\div 5 \\to 1 + 3 =$ rem $4$'],
+            ['Remainder of a product $(a \\times b)$', 'Find each small remainder first, then multiply', '$(97 \\times 53) \\div 10 \\to 7 \\times 3 = 21 \\to$ rem $1$'],
+            ['Smallest number to ADD to divide evenly', 'Divisor minus Remainder', '$19 \\div 6$ has rem $1 \\Rightarrow$ add $6 - 1 = 5$'],
+            ['Smallest number to SUBTRACT to divide evenly', 'Just subtract the Remainder', '$19 \\div 6$ has rem $1 \\Rightarrow$ subtract $1$'],
           ],
         },
       ],
@@ -285,10 +285,10 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
           title: 'Smallest Adjustment to Divide Evenly',
           howToSpot: 'Asks "smallest number to ADD" vs. "smallest number to SUBTRACT" from $N$ to make it divisible by $d$.',
           exampleProblem: 'What is the smallest positive number to **add** to $1,357$ so it is divisible by $9$?',
-          shortcutMove: 'Find remainder $r = 1,357 \\bmod 9$. Subtract = $r$. **Add = $d - r$**.',
+          shortcutMove: 'Find the remainder $r$ when dividing by $d$. Subtract $= r$. **Add $= d - r$**.',
           workedSteps: [
             'Digit sum: $1 + 3 + 5 + 7 = 16$.',
-            'Remainder mod $9$: $16 \\bmod 9 = 7$.',
+            'Divide $16 \\div 9 = 1$ with remainder **$7$**.',
             'Since the question says **ADD**, compute $9 - 7 = \\mathbf{2}$.',
           ],
           answer: '2',
@@ -312,22 +312,22 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
       steps: [
         {
           id: 'q1-2-s1',
-          title: 'Composite Divisors Split into Coprime Pairs',
+          title: 'Split Big Divisors into Two Easy Tests',
           explanation:
-            'You do not need to memorize rules for $6, 12, 15, 18,$ or $36$. Split them into **coprime factors** (GCD = 1): $6 = 2 \\times 3$, $12 = 3 \\times 4$, $15 = 3 \\times 5$, $18 = 2 \\times 9$, $36 = 4 \\times 9$.',
+            'You do not need to memorize rules for $6, 12, 15, 18,$ or $36$. Split them into **two smaller numbers that share NO factors other than 1**: $6 = 2 \\times 3$, $12 = 3 \\times 4$, $15 = 3 \\times 5$, $18 = 2 \\times 9$, $36 = 4 \\times 9$.',
           miniExample: {
             problem: 'Check if $3,420$ is divisible by $36$.',
             solution: 'Test $4$ (last 2 digits $20$: YES) and $9$ (digit sum $3+4+2+0=9$: YES). Therefore **$3,420$ IS divisible by $36$**.',
           },
-          trapWarning: 'Do NOT test $12$ using $2$ and $6$ (they share factor $2$). Always pick coprime pairs like $3$ and $4$.',
+          trapWarning: 'Do NOT test $12$ using $2$ and $6$ because they both divide by $2$. Pick two numbers with no shared factor, like $3$ and $4$.',
         },
         {
           id: 'q1-2-s2',
-          title: 'Euclidean Remainder Formula',
+          title: 'The Division & Remainder Formula',
           explanation:
-            'Every division problem connects four numbers. When Qiyas tells you the quotient, divisor, and remainder, plug straight into the dividend formula.',
+            'Every division problem connects four numbers. When Qiyas tells you the quotient, divisor, and remainder, plug straight into the original number formula.',
           formula: {
-            expression: '\\text{Dividend} = (\\text{Divisor} \\times \\text{Quotient}) + \\text{Remainder}, \\quad 0 \\le R < D',
+            expression: '\\text{Original Number} = (\\text{Divisor} \\times \\text{Quotient}) + \\text{Remainder}',
           },
           miniExample: {
             problem: 'A number divided by $8$ gives quotient $11$ and remainder $5$. Find the number.',
@@ -361,10 +361,10 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
       walkthrough: {
         problem: 'A number $n$ leaves remainder $5$ when divided by $9$. What is the remainder when $n^2 + 4$ is divided by $9$?',
         shortcutLabel: 'SUBSTITUTE REMAINDER DIRECTLY',
-        shortcutText: 'Replace $n$ with **$5$**, evaluate, and reduce mod $9$ once.',
+        shortcutText: 'Replace $n$ with **$5$**, calculate once, and find the remainder when dividing by $9$.',
         steps: [
           { title: 'PLUG IN $n = 5$', body: '$5^2 + 4 = 25 + 4 = 29$.' },
-          { title: 'REDUCE MOD 9', body: '$29 = 3 \\times 9 + 2$. Remainder is **$2$**.' },
+          { title: 'DIVIDE BY 9', body: '$29 \\div 9 = 3$ with remainder **$2$**.' },
         ],
         correctValue: '2',
       },
@@ -402,7 +402,7 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
           prompt: 'A factory packs beads in the repeating order: Red, Green, Blue, Yellow, White. What color is the **$143$rd** bead?',
           options: ['Red', 'Green', 'Blue', 'Yellow'],
           correctIndex: 2,
-          shortcutHint: '$143 \\bmod 5 = 3$.',
+          shortcutHint: '$143 \\div 5$ leaves remainder $3$.',
           explanation: 'Cycle length is $5$. $143 = 28 \\times 5 + 3$, so slot 3 is **Blue**.',
         },
       ],
@@ -524,7 +524,7 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
           id: 'q1-3-s2',
           title: 'Perfect Square Divisor Count Secret',
           explanation:
-            'A positive integer has an **odd** number of total positive divisors **if and only if** it is a **perfect square** (like $1, 4, 9, 16, 25, 36$).',
+            'A positive integer has an **odd** number of total positive divisors **ONLY when** it is a **perfect square** (like $1, 4, 9, 16, 25, 36$).',
           miniExample: {
             problem: 'If $N$ has exactly $3$ positive divisors, what must $N$ be?',
             solution: '$3 = (2+1) \\Rightarrow N = p^2$, the square of a prime (e.g. $4, 9, 25, 49$).',
@@ -536,7 +536,8 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
           explanation:
             'If Qiyas gives you GCD, LCM, and one of the two numbers, solve instantly without factoring.',
           formula: {
-            expression: '\\gcd(a, b) \\times \\operatorname{lcm}(a, b) = a \\times b',
+            expression: '\\text{GCD} \\times \\text{LCM} = a \\times b',
+            note: 'Multiply the biggest shared factor (GCD) by the smallest shared multiple (LCM) to get the product of the two numbers.',
           },
           miniExample: {
             problem: 'Two numbers have GCD $6$, LCM $72$, and one number is $18$. Find the other.',
@@ -597,7 +598,7 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
       id: 'quant-1-4-fractions-decimals',
       number: '1.4',
       title: 'Fractions, Decimals, Benchmarks & Comparisons',
-      goal: 'Swap fractions, decimals, and percents instantaneously and compare ugly fractions in 3 seconds without finding LCD.',
+      goal: 'Swap fractions, decimals, and percents instantaneously and compare ugly fractions in 3 seconds without finding a common denominator.',
       estMinutes: 9,
       interactiveLab: 'fraction_benchmark_lab',
       referenceTables: [
@@ -617,13 +618,13 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
         },
         {
           id: 't-1-4-compare',
-          title: '4 Instant Ways to Compare Fractions (Zero LCD)',
+          title: '4 Instant Ways to Compare Fractions (No Common Denominator)',
           headers: ['Shortcut', 'When to Use', 'Example'],
           rows: [
             ['Cross-Multiply', 'Small integers', '$\\frac{5}{8}$ vs $\\frac{2}{3}$: $15 < 16 \\Rightarrow \\frac{2}{3}$ wins'],
-            ['Complement to $1$', 'Both just under $1$', '$\\frac{11}{12}$ vs $\\frac{15}{16}$: gap $\\frac{1}{12} > \\frac{1}{16} \\Rightarrow \\frac{15}{16}$ wins'],
+            ['How Close to $1$?', 'Both just under $1$', '$\\frac{11}{12}$ vs $\\frac{15}{16}$: gap $\\frac{1}{12} > \\frac{1}{16} \\Rightarrow \\frac{15}{16}$ wins'],
             ['Same Top', 'Identical numerators', 'Smaller bottom is **BIGGER** ($\\frac{5}{7} > \\frac{5}{9}$)'],
-            ['Benchmark Half ($\\frac{1}{2}$)', 'One above, one below $0.5$', '$\\frac{7}{13} > \\frac{1}{2} > \\frac{9}{19}$'],
+            ['Compare to Half ($\\frac{1}{2}$)', 'One above, one below $0.5$', '$\\frac{7}{13} > \\frac{1}{2} > \\frac{9}{19}$'],
           ],
         },
       ],
@@ -795,7 +796,7 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
         },
         {
           id: 't-1-5-cycles',
-          title: 'Complete Units-Digit Cycle Table (Mod 4)',
+          title: 'Units-Digit Pattern Table (Divide Exponent by 4)',
           subtitle: 'Divide exponent $n$ by $4$. If remainder is $0$, use position 4!',
           headers: ['Base Last Digit', 'r = 1', 'r = 2', 'r = 3', 'r = 0 (use 4)'],
           rows: [
@@ -828,9 +829,9 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
           id: 'qf-1-5-compare',
           formatTag: 'FORMAT B // COMPARE HUGE POWERS',
           title: 'Compare $3^{75}$ vs. $2^{100}$ Without Calculating',
-          howToSpot: 'Comparison between two huge powers whose exponents share a large GCD.',
+          howToSpot: 'Comparison between two huge powers whose exponents share a big common factor.',
           exampleProblem: 'Compare **Column A:** $3^{75}$ and **Column B:** $2^{100}$.',
-          shortcutMove: 'Divide **both exponents** by $\\gcd(75, 100) = 25$.',
+          shortcutMove: 'Divide **both exponents** by $25$.',
           workedSteps: [
             'Column A becomes $(3^3)^{25} = 27^{25}$.',
             'Column B becomes $(2^4)^{25} = 16^{25}$.',
@@ -845,10 +846,10 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
           title: 'Last Digit of Giant Power or Sum',
           howToSpot: 'Asks for the "units digit" / "ones digit" of $7^{2025}$ or $3^{44} + 2^{17}$.',
           exampleProblem: 'What is the units digit of $7^{2025} + 2^{100}$?',
-          shortcutMove: 'Take **exponent mod 4** (replace $r = 0$ with $4$), look up cycle slot, add last digits.',
+          shortcutMove: 'Divide the exponent by **$4$** and take the remainder (if remainder is $0$, use $4$), then add last digits.',
           workedSteps: [
-            '$2025 \\bmod 4 = 1 \\Rightarrow$ units digit of $7^1$ is **$7$**.',
-            '$100 \\bmod 4 = 0$ (use $4$) $\\Rightarrow$ units digit of $2^4 = 16$ is **$6$**.',
+            '$2025 \\div 4$ leaves remainder $1 \\Rightarrow$ last digit of $7^1$ is **$7$**.',
+            '$100 \\div 4$ leaves remainder $0$ (use $4$) $\\Rightarrow$ last digit of $2^4 = 16$ is **$6$**.',
             'Add last digits: $7 + 6 = 13 \\Rightarrow$ units digit is **$\\mathbf{3}$**.',
           ],
           answer: '3',
@@ -884,7 +885,7 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
           id: 'q1-5-s2',
           title: 'Pair $2$s and $5$s to Count Trailing Zeros',
           explanation:
-            'One factor of $10$ comes from one **$2$** and one **$5$**. To find how many zeros end $2^a \\times 5^b$, simply take $\\min(a, b)$.',
+            'One factor of $10$ comes from one **$2$** and one **$5$**. To find how many zeros end $2^a \\times 5^b$, just pick whichever exponent is smaller.',
           miniExample: {
             problem: 'How many digits are in $2^7 \\times 5^5$?',
             solution: '$2^2 \\times (2 \\times 5)^5 = 4 \\times 10^5 = 400,000$, which has **$6$ digits**.',
@@ -927,7 +928,7 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
           prompt: 'What is the units digit of $3^{40}$?',
           options: ['1', '3', '7', '9'],
           correctIndex: 0,
-          shortcutHint: '$40 \\bmod 4 = 0$, so use $3^4$.',
+          shortcutHint: '$40 \\div 4$ leaves remainder $0$, so use $3^4$.',
           explanation: '$3^4 = 81$, so the units digit is **1**.',
         },
         {
@@ -945,7 +946,7 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
           prompt: 'Which is greater: $2^{60}$ or $3^{40}$?',
           options: ['$2^{60}$', '$3^{40}$', 'They are equal', 'Cannot be determined'],
           correctIndex: 1,
-          shortcutHint: 'Divide exponents by $\\gcd(60, 40) = 20$.',
+          shortcutHint: 'Divide both exponents by $20$.',
           explanation: '$(2^3)^{20} = 8^{20}$ vs. $(3^2)^{20} = 9^{20}$. Since $9 > 8$, **$3^{40}$** is greater.',
         },
       ],
@@ -954,7 +955,7 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
     {
       id: 'quant-1-6-roots-radicals',
       number: '1.6',
-      title: 'Roots, Radicals, Rationalizing & Estimation',
+      title: 'Square Roots, Simplifying & Fast Estimation',
       goal: 'Simplify radicals in seconds, crush nested and decimal roots, rationalize denominators, and dodge the $\\sqrt{a+b}$ trap.',
       estMinutes: 9,
       interactiveLab: 'roots_radical_lab',
@@ -1039,11 +1040,11 @@ export const FOUNDATIONS_CHAPTER: CurriculumChapter = {
         },
         {
           id: 'qf-1-6-rat',
-          formatTag: 'FORMAT D // RATIONALIZE & CONJUGATE',
+          formatTag: 'FORMAT D // CLEAR BOTTOM ROOTS',
           title: 'Remove Roots from the Denominator',
           howToSpot: 'Fraction like $\\frac{12}{\\sqrt{3}}$ or $\\frac{6}{\\sqrt{5} - \\sqrt{2}}$ with clean integer choices.',
           exampleProblem: 'Simplify $\\frac{6}{\\sqrt{5} - \\sqrt{2}}$.',
-          shortcutMove: 'Multiply top and bottom by the **conjugate** ($\\sqrt{5} + \\sqrt{2}$) so the bottom becomes $a - b$.',
+          shortcutMove: 'Multiply top and bottom by the **flip-sign partner** ($\\sqrt{5} + \\sqrt{2}$) so the bottom becomes $a - b$.',
           workedSteps: [
             'Bottom: $(\\sqrt{5} - \\sqrt{2})(\\sqrt{5} + \\sqrt{2}) = 5 - 2 = 3$.',
             'Cancel $6 \\div 3 = 2$.',
