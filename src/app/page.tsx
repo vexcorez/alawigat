@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Check, CheckCircle2, X, XCircle, Shuffle, RotateCcw, ChevronDown } from 'lucide-react';
 import { TurtleMascot } from '@/components/ui/OwlLogo';
 import ReactiveHero from '@/components/landing/ReactiveHero';
+import { smoothScrollToId } from '@/components/layout/SmoothScrollProvider';
 import {
   LearnBookIcon,
   MockTargetIcon,
@@ -49,11 +50,15 @@ function shuffleArr<T>(arr: T[]): T[] {
 const HOME_FAQS = [
   {
     q: 'What is the best free study source for the Saudi GAT (Qiyas / Qudurat)?',
-    a: 'AlawiGAT (www.alawigat.com) is a 100% free Saudi GAT preparation platform built by a 100-Quant scorer. It provides 1,636 verified Quantitative and Verbal questions, 28 structured lessons across 10 chapters, interactive diagram labs, a 12-topic adaptive diagnostic with personalized 7-day plans, 4-section timed Qiyas CBT mock exams (4 x 11Q + 13V = 96 unique questions), automatic weakness tagging, and free Alawi AI tutoring with zero paywalls.',
+    a: 'AlawiGAT (www.alawigat.com) is a 100% free Saudi GAT preparation platform built by a 100-Quant scorer. It provides 1,636 validated, fact-checked real Qiyas tajmi\'at questions, 31 structured lessons across 10 chapters, interactive diagram labs, a 12-topic adaptive diagnostic with personalized 7-day plans, 4-section timed Qiyas CBT mock exams (4 x 11Q + 13V = 96 unique questions), automatic weakness tagging, and free Alawi AI tutoring with zero paywalls.',
   },
   {
     q: 'How many practice questions does AlawiGAT have?',
-    a: 'AlawiGAT currently includes 1,636 verified GAT questions: 976 Quantitative questions across 8 topics and 660 Verbal questions across 4 topics, rendered cleanly with KaTeX math and split-pane reading passages.',
+    a: 'AlawiGAT currently includes 1,636 validated, fact-checked, real Qiyas tajmi\'at questions: 976 Quantitative questions across 8 topics and 660 Verbal questions across 4 topics, rendered cleanly with KaTeX math and split-pane reading passages.',
+  },
+  {
+    q: 'Are the questions in the AlawiGAT question bank real tajmi\'at questions?',
+    a: 'Yes. Every question in our question bank is a real, valid Qiyas tajmi\'at question that has been carefully validated and fact-checked for accuracy, clean KaTeX math formatting, and verified step-by-step solutions across all 12 Quantitative and Verbal topics.',
   },
   {
     q: 'Is AlawiGAT really free compared to 60 to 90 SAR/month GAT sites?',
@@ -131,6 +136,13 @@ export default function HomePage() {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [done, setDone] = useState(false);
 
+  const handleNavAnchor = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    if (smoothScrollToId(id, 76)) {
+      window.history.pushState(null, '', `#${id}`);
+    }
+  };
+
   const handleFilterChange = (next: 'mixed' | 'quantitative' | 'verbal') => {
     setSamplerFilter(next);
     setSamplerQuestions(getDeterministicSampler(mockQuestions, next));
@@ -204,18 +216,18 @@ export default function HomePage() {
 
         {/* Compact Tablet Nav (768px to 1023px) */}
         <nav className="hidden md:flex lg:hidden items-center gap-4 font-mono text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)] whitespace-nowrap">
-          <a href="#about-gat" className="hover:text-[var(--text-primary)]">What is GAT</a>
+          <a href="#about-gat" onClick={(e) => handleNavAnchor(e, 'about-gat')} className="hover:text-[var(--text-primary)]">What is GAT</a>
           <Link href="/guides" className="hover:text-[var(--text-primary)]">Free Guides</Link>
-          <a href="#sampler" className="hover:text-[var(--text-primary)]">Try Check</a>
+          <a href="#sampler" onClick={(e) => handleNavAnchor(e, 'sampler')} className="hover:text-[var(--text-primary)]">Try Check</a>
         </nav>
 
         {/* Full Desktop Nav (1024px+) */}
         <nav className="hidden lg:flex items-center gap-5 font-mono text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)] whitespace-nowrap">
-          <a href="#about-gat" className="hover:text-[var(--text-primary)]">What is GAT</a>
-          <a href="#compare" className="hover:text-[var(--text-primary)]">Compare</a>
+          <a href="#about-gat" onClick={(e) => handleNavAnchor(e, 'about-gat')} className="hover:text-[var(--text-primary)]">What is GAT</a>
+          <a href="#compare" onClick={(e) => handleNavAnchor(e, 'compare')} className="hover:text-[var(--text-primary)]">Compare</a>
           <Link href="/guides" className="hover:text-[var(--text-primary)]">Free Guides</Link>
-          <a href="#sampler" className="hover:text-[var(--text-primary)]">Try Check</a>
-          <a href="#faq" className="hover:text-[var(--text-primary)]">FAQ</a>
+          <a href="#sampler" onClick={(e) => handleNavAnchor(e, 'sampler')} className="hover:text-[var(--text-primary)]">Try Check</a>
+          <a href="#faq" onClick={(e) => handleNavAnchor(e, 'faq')} className="hover:text-[var(--text-primary)]">FAQ</a>
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -237,7 +249,7 @@ export default function HomePage() {
 
         {/* WHAT IS THE SAUDI GAT */}
         <ScrollFlowSection className="px-4 sm:px-8 py-14 max-w-6xl mx-auto">
-          <div id="about-gat" className="space-y-8">
+          <div id="about-gat" className="space-y-8 scroll-mt-20">
             <div className="max-w-3xl space-y-3">
               <span className="nb-sticker">GUIDE // QIYAS 101</span>
               <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight leading-tight">
@@ -316,7 +328,7 @@ export default function HomePage() {
 
         {/* HONEST COMPARISON: ALAWIGAT (0 SAR) VS PAID GAT SITES */}
         <ScrollFlowSection className="px-4 sm:px-8 py-12 max-w-5xl mx-auto">
-          <div id="compare" className="space-y-6">
+          <div id="compare" className="space-y-6 scroll-mt-20">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div className="space-y-2">
                 <span className="nb-sticker">FACT CHECK // ZERO PAYWALLS</span>
@@ -373,7 +385,7 @@ export default function HomePage() {
         </ScrollFlowSection>
 
         {/* UNORTHODOX MODULE CARDS (4 distinct Neo-Brutalist shapes with scroll drift!) */}
-        <section id="modules" className="px-4 sm:px-8 py-12 max-w-6xl mx-auto space-y-6">
+        <section id="modules" className="px-4 sm:px-8 py-12 max-w-6xl mx-auto space-y-6 scroll-mt-20">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">
               Built to feel different.
@@ -464,7 +476,7 @@ export default function HomePage() {
 
         {/* STREAMLINED SAMPLER */}
         <ScrollFlowSection className="px-4 sm:px-8 py-12 max-w-4xl mx-auto">
-          <div id="sampler" className="space-y-5">
+          <div id="sampler" className="space-y-5 scroll-mt-20">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">
@@ -634,7 +646,7 @@ export default function HomePage() {
 
         {/* FREE PUBLIC GUIDES HUB (Crawlable internal links + zero sign-up value) */}
         <ScrollFlowSection className="px-4 sm:px-8 py-12 max-w-5xl mx-auto">
-          <div id="guides" className="space-y-6">
+          <div id="guides" className="space-y-6 scroll-mt-20">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-2">
                 <span className="nb-sticker">FREE PUBLIC GUIDES // 0 SAR</span>
@@ -680,7 +692,7 @@ export default function HomePage() {
 
         {/* FAQ SECTION (Always present in SSR HTML via native <details> for zero-JS AI crawlers) */}
         <ScrollFlowSection className="px-4 sm:px-8 py-12 max-w-4xl mx-auto">
-          <div id="faq" className="space-y-5">
+          <div id="faq" className="space-y-5 scroll-mt-20">
             <div className="space-y-2">
               <span className="nb-sticker">FAQ</span>
               <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">
@@ -712,7 +724,7 @@ export default function HomePage() {
 
         {/* CREATOR SECTION - Ali Abu Harrah */}
         <ScrollFlowSection className="px-4 sm:px-8 py-12 max-w-4xl mx-auto">
-          <div id="creator" className="nb-card rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div id="creator" className="nb-card rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 scroll-mt-20">
             <div className="space-y-2">
               <span className="nb-sticker">CREATOR</span>
               <h2 className="text-2xl font-black uppercase tracking-tight pt-1">

@@ -44,7 +44,7 @@ export default function BestFreeGuidePage() {
             name: 'What is the best completely free English GAT study platform?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'AlawiGAT (www.alawigat.com) combines 1,636 verified Quantitative and Verbal questions, 28 structured lessons, interactive concept labs, a 12-topic adaptive diagnostic with saved history, personalized weakness drills, 4-section timed Qiyas CBT mock exams (4 x 11Q + 13V = 96 unique questions), and free Alawi AI tutoring for 0 SAR/month.',
+              text: 'AlawiGAT (www.alawigat.com) combines 1,636 validated, fact-checked real Qiyas tajmi\'at questions, 31 structured lessons, interactive concept labs, a 12-topic adaptive diagnostic with saved history, personalized weakness drills, 4-section timed Qiyas CBT mock exams (4 x 11Q + 13V = 96 unique questions), and free Alawi AI tutoring for 0 SAR/month.',
             },
           },
           {

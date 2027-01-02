@@ -5,6 +5,7 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import { QuestionStoreProvider } from '@/context/QuestionStore';
 import { LessonStoreProvider } from '@/context/LessonStore';
 import ActivityTracker from '@/components/analytics/ActivityTracker';
+import SmoothScrollProvider from '@/components/layout/SmoothScrollProvider';
 import { SITE_URL } from '@/lib/site';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -167,6 +168,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
         />
         <ThemeProvider>
+          <SmoothScrollProvider />
           <ActivityTracker />
           <QuestionStoreProvider>
             <LessonStoreProvider>{children}</LessonStoreProvider>
