@@ -21,6 +21,7 @@ import UniversalFigure from '@/components/geometry/UniversalFigure';
 import SolutionWalkthrough from '@/components/exam/SolutionWalkthrough';
 import {
   APPLE_EASE,
+  BOUNCY_SPRING,
   ScrollProgressRibbon,
   ScrollFlowSection,
   ScrollCardDrift,
@@ -135,6 +136,7 @@ export default function HomePage() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [done, setDone] = useState(false);
+  const [openFaqs, setOpenFaqs] = useState<Record<number, boolean>>({ 0: true });
 
   const handleNavAnchor = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
@@ -701,23 +703,58 @@ export default function HomePage() {
             </div>
 
             <div className="space-y-3">
-              {HOME_FAQS.map((item, i) => (
-                <details
-                  key={item.q}
-                  open={i === 0}
-                  className="nb-card rounded-2xl overflow-hidden group"
-                >
-                  <summary className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer list-none hover:bg-[var(--panel-subtle)] transition-colors">
-                    <span className="text-sm sm:text-base font-black text-[var(--text-primary)]">
-                      {item.q}
-                    </span>
-                    <ChevronDown className="w-4 h-4 shrink-0 text-[var(--text-muted)] transition-transform group-open:rotate-180" />
-                  </summary>
-                  <div className="px-5 pb-5 text-sm text-[var(--text-muted)] font-medium leading-relaxed border-t-2 border-[var(--ink-border)] pt-4">
-                    {item.a}
+              {HOME_FAQS.map((item, i) => {
+                const isOpen = Boolean(openFaqs[i]);
+                const panelId = `home-faq-panel-${i}`;
+                return (
+                  <div
+                    key={item.q}
+                    className="nb-card rounded-2xl overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => setOpenFaqs((p) => ({ ...p, [i]: !p[i] }))}
+                      className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[var(--panel-subtle)] transition-colors"
+                    >
+                      <span className="text-sm sm:text-base font-black text-[var(--text-primary)]">
+                        {item.q}
+                      </span>
+                      <motion.span
+                        animate={{ rotate: isOpen ? 180 : 0 }}
+                        transition={BOUNCY_SPRING}
+                        className="shrink-0 inline-flex items-center justify-center text-[var(--text-muted)]"
+                      >
+                        <ChevronDown className="w-4 h-4" />
+                      </motion.span>
+                    </button>
+                    <motion.div
+                      id={panelId}
+                      role="region"
+                      initial={false}
+                      animate={{
+                        height: isOpen ? 'auto' : 0,
+                        opacity: isOpen ? 1 : 0,
+                      }}
+                      transition={{
+                        height: { duration: 0.32, ease: APPLE_EASE },
+                        opacity: { duration: 0.24, ease: APPLE_EASE },
+                      }}
+                      className="overflow-hidden"
+                    >
+                      <motion.div
+                        initial={false}
+                        animate={{ y: isOpen ? 0 : -6 }}
+                        transition={{ duration: 0.28, ease: APPLE_EASE }}
+                        className="px-5 pb-5 text-sm text-[var(--text-muted)] font-medium leading-relaxed border-t-2 border-[var(--ink-border)] pt-4"
+                      >
+                        {item.a}
+                      </motion.div>
+                    </motion.div>
                   </div>
-                </details>
-              ))}
+                );
+              })}
             </div>
           </div>
         </ScrollFlowSection>
